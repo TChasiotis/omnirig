@@ -1,8 +1,11 @@
 package com.omnirig.controllers;
 
 import com.omnirig.controllers.CheckoutController.CustomerProfile;
+import com.omnirig.db.DbErrors;
 import com.omnirig.models.SavedBuild;
 import com.omnirig.services.AuthService;
+import com.omnirig.services.OrderService.OrderLine;
+import com.omnirig.services.OrderService.OrderSummary;
 
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -13,8 +16,10 @@ import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class AccountController {
@@ -31,6 +36,7 @@ public class AccountController {
     private AuthService authService;
     private CustomerProfile currentUser;
     private List<SavedBuild> savedBuilds;
+    private Supplier<List<OrderSummary>> ordersLoader;
     private Runnable onBack;
     private Consumer<CustomerProfile> onProfileUpdated;
     private Consumer<SavedBuild> onLoadBuild;
@@ -44,6 +50,7 @@ public class AccountController {
             AuthService authService,
             CustomerProfile user,
             List<SavedBuild> savedBuilds,
+            Supplier<List<OrderSummary>> ordersLoader,
             Runnable onBack,
             Consumer<CustomerProfile> onProfileUpdated,
             Consumer<SavedBuild> onLoadBuild,
@@ -53,6 +60,7 @@ public class AccountController {
         this.authService = authService;
         this.currentUser = user;
         this.savedBuilds = savedBuilds;
+        this.ordersLoader = ordersLoader;
         this.onBack = onBack;
         this.onProfileUpdated = onProfileUpdated;
         this.onLoadBuild = onLoadBuild;
@@ -181,7 +189,14 @@ public class AccountController {
                     firstField.getText().trim(), lastField.getText().trim(), currentUser.email(),
                     phoneField.getText().trim(), addrField.getText().trim(), cityField.getText().trim(), zipField.getText().trim()
                 );
-                authService.updateProfile(updated);
+                try {
+                    authService.updateProfile(updated);
+                } catch (RuntimeException ex) {
+                    errorLbl.setText(DbErrors.userMessage(ex));
+                    errorLbl.setVisible(true);
+                    errorLbl.setManaged(true);
+                    return;
+                }
                 currentUser = updated;
                 updateHeader();
                 if (onProfileUpdated != null) onProfileUpdated.accept(updated);
@@ -222,7 +237,13 @@ public class AccountController {
                 deleteBtn.setStyle("-fx-background-color: #DC2626; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
                     + "-fx-padding: 9 18; -fx-background-radius: 8; -fx-cursor: hand;");
             } else {
-                authService.deleteAccount(currentUser.email());
+                try {
+                    authService.deleteAccount(currentUser.email());
+                } catch (RuntimeException ex) {
+                    dSub.setText(DbErrors.userMessage(ex));
+                    dSub.setStyle("-fx-font-size: 12px; -fx-text-fill: #DC2626; -fx-font-weight: bold;");
+                    return;
+                }
                 if (onAccountDeleted != null) onAccountDeleted.run();
             }
         });
@@ -240,13 +261,64 @@ public class AccountController {
         VBox card = createCard();
         Label title = new Label("Ιστορικό Παραγγελιών");
         title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
+        card.getChildren().addAll(title, new Separator());
 
-        Label empty = new Label("Δεν υπάρχουν ακόμα καταχωρημένες παραγγελίες. Όταν συνδεθεί η βάση δεδομένων, εδώ θα εμφανίζονται οι παραγγελίες σου με κατάσταση και αναλυτικά προϊόντα.");
-        empty.setWrapText(true);
-        empty.setStyle("-fx-text-fill: #64748B; -fx-font-size: 13px; -fx-padding: 12 0;");
+        List<OrderSummary> orders;
+        try {
+            orders = ordersLoader != null ? ordersLoader.get() : List.of();
+        } catch (RuntimeException ex) {
+            card.getChildren().add(mutedLabel(DbErrors.userMessage(ex)));
+            tabContentBox.getChildren().add(card);
+            return;
+        }
 
-        card.getChildren().addAll(title, new Separator(), empty);
+        if (orders.isEmpty()) {
+            card.getChildren().add(mutedLabel("Δεν υπάρχουν ακόμα καταχωρημένες παραγγελίες."));
+        } else {
+            title.setText("Ιστορικό Παραγγελιών (" + orders.size() + ")");
+            DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+            for (OrderSummary o : orders) {
+                VBox box = new VBox(6);
+                box.setPadding(new Insets(14, 16, 14, 16));
+                box.setStyle("-fx-background-color: #F8FAFC; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;");
+
+                HBox header = new HBox(10);
+                header.setAlignment(Pos.CENTER_LEFT);
+                Label idLbl = new Label("Παραγγελία #" + o.id());
+                idLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #0F172A;");
+                Label dateLbl = new Label(o.date() != null ? o.date().format(fmt) : "");
+                dateLbl.setStyle("-fx-text-fill: #64748B; -fx-font-size: 12px;");
+                Label statusLbl = new Label(o.status());
+                statusLbl.setStyle("-fx-background-color: #DCFCE7; -fx-text-fill: #15803D; -fx-font-weight: bold; "
+                    + "-fx-padding: 3 10; -fx-background-radius: 20; -fx-font-size: 11px;");
+                Region sp = new Region();
+                HBox.setHgrow(sp, Priority.ALWAYS);
+                Label totalLbl = new Label(String.format("%.2f €", o.total()));
+                totalLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #2563EB;");
+                header.getChildren().addAll(idLbl, dateLbl, statusLbl, sp, totalLbl);
+                box.getChildren().add(header);
+
+                for (OrderLine line : o.lines()) {
+                    Label l = new Label(String.format("%dx %s  —  %.2f €", line.quantity(), line.productName(), line.unitPrice()));
+                    l.setStyle("-fx-text-fill: #475569; -fx-font-size: 12px;");
+                    box.getChildren().add(l);
+                }
+                if (o.extraFees() > 0) {
+                    Label fees = new Label(String.format("Μεταφορικά / χρεώσεις: %.2f €", o.extraFees()));
+                    fees.setStyle("-fx-text-fill: #64748B; -fx-font-size: 11px;");
+                    box.getChildren().add(fees);
+                }
+                card.getChildren().add(box);
+            }
+        }
         tabContentBox.getChildren().add(card);
+    }
+
+    private Label mutedLabel(String text) {
+        Label l = new Label(text);
+        l.setWrapText(true);
+        l.setStyle("-fx-text-fill: #64748B; -fx-font-size: 13px; -fx-padding: 12 0;");
+        return l;
     }
 
     // --- TAB 3: ΑΠΟΘΗΚΕΥΜΕΝΑ BUILDS ---
@@ -300,7 +372,12 @@ public class AccountController {
                 delBtn.setMinWidth(Region.USE_PREF_SIZE);
                 delBtn.setStyle("-fx-background-color: #FEE2E2; -fx-text-fill: #B91C1C; -fx-font-weight: bold; -fx-padding: 7 11; -fx-background-radius: 8; -fx-cursor: hand;");
                 delBtn.setOnAction(e -> {
-                    if (onDeleteBuild != null) onDeleteBuild.accept(sb);
+                    try {
+                        if (onDeleteBuild != null) onDeleteBuild.accept(sb);
+                    } catch (RuntimeException ex) {
+                        partsLbl.setText(DbErrors.userMessage(ex));
+                        return;
+                    }
                     showBuildsTab();
                 });
 

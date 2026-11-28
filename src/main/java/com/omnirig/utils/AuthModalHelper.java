@@ -73,7 +73,13 @@ public class AuthModalHelper {
                 if (onAdminLogin != null) onAdminLogin.run();
                 return;
             }
-            Optional<CustomerProfile> user = authService.login(email, pass);
+            Optional<CustomerProfile> user;
+            try {
+                user = authService.login(email, pass);
+            } catch (RuntimeException ex) {
+                showError(errorLbl, com.omnirig.db.DbErrors.userMessage(ex));
+                return;
+            }
             if (user.isPresent()) {
                 dismiss.run();
                 if (onLoginSuccess != null) onLoginSuccess.accept(user.get());
@@ -163,7 +169,14 @@ public class AuthModalHelper {
                 firstField.getText().trim(), lastField.getText().trim(), emailField.getText().trim(),
                 phoneField.getText().trim(), addrField.getText().trim(), cityField.getText().trim(), zipField.getText().trim()
             );
-            if (!authService.register(passField.getText(), profile)) {
+            boolean registered;
+            try {
+                registered = authService.register(passField.getText(), profile);
+            } catch (RuntimeException ex) {
+                showError(errorLbl, com.omnirig.db.DbErrors.userMessage(ex));
+                return;
+            }
+            if (!registered) {
                 showError(errorLbl, "Υπάρχει ήδη λογαριασμός με αυτό το email.");
                 return;
             }

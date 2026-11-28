@@ -5,7 +5,6 @@ import com.omnirig.models.Product;
 import com.omnirig.services.CompatibilityEngine;
 
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.*;

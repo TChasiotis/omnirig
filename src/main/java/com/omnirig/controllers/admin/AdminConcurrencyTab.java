@@ -1,6 +1,10 @@
 package com.omnirig.controllers.admin;
 
+import com.omnirig.db.DbErrors;
 import com.omnirig.models.Product;
+import com.omnirig.services.ConcurrencyDemoService;
+import com.omnirig.services.ConcurrencyDemoService.Mode;
+import com.omnirig.services.ConcurrencyDemoService.Result;
 
 import javafx.application.Platform;
 import javafx.collections.ObservableList;
@@ -12,28 +16,36 @@ import javafx.util.StringConverter;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.locks.ReentrantLock;
 
 import static com.omnirig.controllers.admin.AdminUiHelper.createCard;
 import static com.omnirig.controllers.admin.AdminUiHelper.fieldLbl;
 
+/**
+ * Καρτέλα «Concurrency»: δύο πραγματικές ταυτόχρονες συναλλαγές (Hibernate Sessions)
+ * προσπαθούν να αγοράσουν το τελευταίο τεμάχιο ενός προϊόντος.
+ */
 public class AdminConcurrencyTab {
 
     private static final DateTimeFormatter TIME_FMT = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
-    private final ObservableList<Product> productsList;
 
-    public AdminConcurrencyTab(ObservableList<Product> productsList) {
+    private final ObservableList<Product> productsList;
+    private final ConcurrencyDemoService service;
+    private final Runnable onRefreshProducts;
+
+    public AdminConcurrencyTab(ObservableList<Product> productsList, ConcurrencyDemoService service, Runnable onRefreshProducts) {
         this.productsList = productsList;
+        this.service = service;
+        this.onRefreshProducts = onRefreshProducts;
     }
 
     public Node build() {
         VBox card = createCard();
-        Label title = new Label("Έλεγχος Αντοχής Αποθέματος (Checkout Stress Test)");
+        Label title = new Label("Ταυτόχρονη Πρόσβαση - Lost Update & Isolation Levels");
         title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
 
-        Label desc = new Label("Εκκινεί 2 ταυτόχρονα νήματα (Session A & Session B) που προσπαθούν να αγοράσουν το τελευταίο διαθέσιμο τεμάχιο (Stock = 1) την ίδια στιγμή.");
+        Label desc = new Label("Δύο συναλλαγές (Session A και Session B) ξεκινούν την ίδια στιγμή και προσπαθούν να αγοράσουν "
+            + "το τελευταίο διαθέσιμο τεμάχιο (απόθεμα = 1) στην πραγματική βάση Oracle. "
+            + "Μετά τη δοκιμή το απόθεμα επανέρχεται στην αρχική του τιμή.");
         desc.setWrapText(true);
         desc.setStyle("-fx-text-fill: #475569; -fx-font-size: 13px;");
 
@@ -47,23 +59,23 @@ public class AdminConcurrencyTab {
 
         ComboBox<String> modeCombo = new ComboBox<>();
         modeCombo.getItems().addAll(
-            "1. Standard (READ COMMITTED - χωρίς lock)",
-            "2. Repeatable Read (Rollback σε σύγκρουση)",
-            "3. Strict Lock (SELECT ... FOR UPDATE / Pessimistic)"
+            "1. READ COMMITTED χωρίς κλείδωμα (Lost Update)",
+            "2. SERIALIZABLE (ORA-08177 -> Rollback)",
+            "3. PESSIMISTIC_WRITE (SELECT ... FOR UPDATE)"
         );
-        modeCombo.getSelectionModel().selectLast();
+        modeCombo.getSelectionModel().selectFirst();
 
         Button simBtn = new Button("Εκτέλεση Δοκιμής");
         simBtn.setStyle("-fx-background-color: #10B981; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 9 18; -fx-background-radius: 8; -fx-cursor: hand;");
 
-        HBox row = new HBox(10, fieldLbl("Προϊόν:"), productCombo, fieldLbl("Επίπεδο:"), modeCombo, simBtn);
+        HBox row = new HBox(10, fieldLbl("Προϊόν:"), productCombo, fieldLbl("Σενάριο:"), modeCombo, simBtn);
         row.setAlignment(Pos.CENTER_LEFT);
 
         TextArea consoleArea = new TextArea();
         consoleArea.setEditable(false);
-        consoleArea.setPrefHeight(270);
+        consoleArea.setPrefHeight(300);
         consoleArea.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 12px;");
-        consoleArea.setText("Επίλεξε προϊόν και επίπεδο απομόνωσης και πάτα «Εκτέλεση Δοκιμής».");
+        consoleArea.setText("Επίλεξε προϊόν και σενάριο και πάτα «Εκτέλεση Δοκιμής».");
 
         simBtn.setOnAction(e -> {
             Product selected = productCombo.getValue();
@@ -71,113 +83,46 @@ public class AdminConcurrencyTab {
                 consoleArea.setText("Δεν υπάρχει διαθέσιμο προϊόν για δοκιμή.");
                 return;
             }
-            int modeIdx = modeCombo.getSelectionModel().getSelectedIndex();
-            runConcurrentSimulation(selected.getName(), modeIdx, modeCombo.getValue(), simBtn, consoleArea);
+            Mode mode = Mode.values()[modeCombo.getSelectionModel().getSelectedIndex()];
+            runSimulation(selected, mode, modeCombo.getValue(), simBtn, consoleArea);
         });
 
         card.getChildren().addAll(title, desc, new Separator(), row, consoleArea);
         return card;
     }
 
-    private void runConcurrentSimulation(String productName, int modeIdx, String modeLabel, Button simBtn, TextArea console) {
+    private void runSimulation(Product product, Mode mode, String modeLabel, Button simBtn, TextArea console) {
         simBtn.setDisable(true);
         console.clear();
-        log(console, "=== ΕΝΑΡΞΗ STRESS TEST: " + productName + " (Αρχικό Stock = 1) ===");
-        log(console, "Λειτουργία: " + modeLabel);
+        log(console, "=== ΔΟΚΙΜΗ: " + product.getName() + " ===");
+        log(console, "Σενάριο: " + modeLabel);
         log(console, "------------------------------------------------------------------");
 
-        // TODO (Backend): Αντικατάσταση με 2 Hibernate Sessions + setTransactionIsolation / LockModeType.PESSIMISTIC_WRITE
-        AtomicInteger simulatedStock = new AtomicInteger(1);
-        AtomicInteger version = new AtomicInteger(1);
-        ReentrantLock rowLock = new ReentrantLock(true);
-        CountDownLatch startGun = new CountDownLatch(1);
-        CountDownLatch doneLatch = new CountDownLatch(2);
-
-        Runnable taskA = () -> executeCheckout("Session A", modeIdx, simulatedStock, version, rowLock, startGun, doneLatch, console, 180);
-        Runnable taskB = () -> executeCheckout("Session B", modeIdx, simulatedStock, version, rowLock, startGun, doneLatch, console, 220);
-
-        Thread tA = new Thread(taskA, "Checkout-Session-A");
-        Thread tB = new Thread(taskB, "Checkout-Session-B");
-        tA.setDaemon(true);
-        tB.setDaemon(true);
-        tA.start();
-        tB.start();
-
-        // Εκκίνηση και των 2 threads ταυτόχρονα
-        startGun.countDown();
-
-        Thread watcher = new Thread(() -> {
+        // Η δοκιμή τρέχει εκτός του JavaFX thread για να μην «παγώνει» το παράθυρο
+        Thread worker = new Thread(() -> {
             try {
-                doneLatch.await();
-            } catch (InterruptedException ignored) {}
-            log(console, "------------------------------------------------------------------");
-            int finalStock = simulatedStock.get();
-            if (finalStock < 0) {
-                log(console, "ΑΠΟΤΕΛΕΣΜΑ: [ΣΦΑΛΜΑ OVERSELLING] Τελικό Stock = " + finalStock + " (Πουλήθηκαν 2 τεμάχια ενώ υπήρχε 1!)");
-            } else {
-                log(console, "ΑΠΟΤΕΛΕΣΜΑ: [ΑΣΦΑΛΕΣ] Τελικό Stock = " + finalStock + " (Δεν επιτράπηκε διπλή αγορά.)");
+                Result r = service.run(product.getId(), mode, msg -> log(console, msg));
+                log(console, "------------------------------------------------------------------");
+                if (r.lostUpdate()) {
+                    log(console, "ΑΠΟΤΕΛΕΣΜΑ: [LOST UPDATE] Πουλήθηκαν " + r.sold() + " τεμάχια ενώ υπήρχε 1. "
+                        + "Το απόθεμα έγινε " + r.finalStock() + ": η μία ενημέρωση χάθηκε (overselling).");
+                } else {
+                    log(console, "ΑΠΟΤΕΛΕΣΜΑ: [ΑΣΦΑΛΕΣ] Πουλήθηκε " + r.sold() + " τεμάχιο, τελικό απόθεμα "
+                        + r.finalStock() + ". Δεν επιτράπηκε διπλή πώληση.");
+                }
+            } catch (InterruptedException ex) {
+                Thread.currentThread().interrupt();
+            } catch (RuntimeException ex) {
+                log(console, "ΣΦΑΛΜΑ: " + DbErrors.userMessage(ex));
+            } finally {
+                Platform.runLater(() -> {
+                    simBtn.setDisable(false);
+                    onRefreshProducts.run();
+                });
             }
-            Platform.runLater(() -> simBtn.setDisable(false));
-        });
-        watcher.setDaemon(true);
-        watcher.start();
-    }
-
-    private void executeCheckout(
-        String session, int modeIdx, AtomicInteger stock, AtomicInteger version,
-        ReentrantLock rowLock, CountDownLatch startGun, CountDownLatch doneLatch,
-        TextArea console, long workMs) {
-        try {
-            startGun.await();
-
-            if (modeIdx == 2) {
-                // Strict Lock (Pessimistic Lock / SELECT ... FOR UPDATE)
-                log(console, "[" + session + "] Αίτημα για Pessimistic Lock (SELECT ... FOR UPDATE)...");
-                rowLock.lock();
-                try {
-                    int current = stock.get();
-                    log(console, "[" + session + "] Απέκτησε το lock — Διάβασε Stock = " + current);
-                    if (current <= 0) {
-                        log(console, "[" + session + "] ΑΠΟΡΡΙΨΗ: Το προϊόν εξαντλήθηκε. ROLLBACK.");
-                        return;
-                    }
-                    Thread.sleep(workMs);
-                    int updated = stock.decrementAndGet();
-                    log(console, "[" + session + "] ΕΠΙΤΥΧΙΑ: Ολοκλήρωση αγοράς -> Νέο Stock = " + updated + " (COMMIT).");
-                } finally {
-                    rowLock.unlock();
-                }
-            } else if (modeIdx == 1) {
-                // Repeatable Read (Optimistic / MVCC Conflict Detection)
-                int readStock = stock.get();
-                int readVer = version.get();
-                log(console, "[" + session + "] Διάβασε snapshot: Stock = " + readStock + " (version=" + readVer + ")");
-                Thread.sleep(workMs);
-                synchronized (version) {
-                    if (version.get() != readVer) {
-                        log(console, "[" + session + "] ΣΥΓΚΡΟΥΣΗ (SQLState 40001): Η εγγραφή άλλαξε από άλλο transaction -> ROLLBACK.");
-                        return;
-                    }
-                    version.incrementAndGet();
-                    int updated = stock.decrementAndGet();
-                    log(console, "[" + session + "] ΕΠΙΤΥΧΙΑ: COMMIT -> Νέο Stock = " + updated);
-                }
-            } else {
-                // Standard (READ COMMITTED χωρίς lock -> Race Condition)
-                int readStock = stock.get();
-                log(console, "[" + session + "] Διάβασε Stock = " + readStock + " (χωρίς lock)");
-                if (readStock <= 0) {
-                    log(console, "[" + session + "] ΑΠΟΡΡΙΨΗ: Stock = 0.");
-                    return;
-                }
-                Thread.sleep(workMs); // Επεξεργασία πληρωμής όσο το άλλο thread διαβάζει το ίδιο stock
-                int updated = stock.decrementAndGet();
-                log(console, "[" + session + "] ΕΠΙΤΥΧΙΑ: Αφαίρεσε 1 τεμάχιο -> Νέο Stock = " + updated + " (COMMIT).");
-            }
-        } catch (InterruptedException ignored) {
-        } finally {
-            doneLatch.countDown();
-        }
+        }, "Concurrency-Demo");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private void log(TextArea console, String msg) {

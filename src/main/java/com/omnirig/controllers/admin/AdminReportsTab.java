@@ -1,28 +1,36 @@
 package com.omnirig.controllers.admin;
 
+import com.omnirig.db.DbErrors;
 import com.omnirig.models.Category;
-import com.omnirig.models.Product;
-import com.omnirig.services.CompatibilityEngine;
+import com.omnirig.services.AdminQueryService;
+import com.omnirig.services.OrderService;
+import com.omnirig.models.CustomerOrder;
 
 import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import static com.omnirig.controllers.admin.AdminUiHelper.*;
 
+/**
+ * Καρτέλα «Αναφορές»: δυναμικά ερωτήματα HQL με παραμέτρους από τη διεπαφή.
+ * Κάθε αναφορά εκτελείται στη βάση τη στιγμή που πατιέται το κουμπί.
+ */
 public class AdminReportsTab {
 
-    private final ObservableList<Product> productsList;
+    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private static final String LINE = "--------------------------------------------------------------------\n";
 
-    public AdminReportsTab(ObservableList<Product> productsList) {
-        this.productsList = productsList;
+    private final AdminQueryService queryService;
+
+    public AdminReportsTab(AdminQueryService queryService) {
+        this.queryService = queryService;
     }
 
     public Node build() {
@@ -32,17 +40,23 @@ public class AdminReportsTab {
 
         ComboBox<String> reportCombo = new ComboBox<>();
         reportCombo.getItems().addAll(
-            "Προϊόντα ανά Κατηγορία & Εύρος Τιμής",
-            "Εξαρτήματα με Χαμηλό Απόθεμα",
-            "Ιστορικό Παραγγελιών Πελάτη",
-            "Σύνοψη Αξίας & Μέσης Τιμής ανά Κατηγορία",
-            "Διαθέσιμοι Επεξεργαστές (CPU) ανά Socket"
+            "1. Προϊόντα ανά Κατηγορία & Εύρος Τιμής",
+            "2. Εξαρτήματα με Χαμηλό Απόθεμα",
+            "3. Ιστορικό Παραγγελιών Πελάτη",
+            "4. Σύνοψη Αξίας & Μέσης Τιμής ανά Κατηγορία",
+            "5. Διαθέσιμοι Επεξεργαστές (CPU) ανά Socket",
+            "6. Δημοφιλέστερα Προϊόντα (Πωλήσεις)"
         );
         reportCombo.getSelectionModel().selectFirst();
         reportCombo.setMaxWidth(Double.MAX_VALUE);
 
         ComboBox<Category> catFilter = new ComboBox<>(FXCollections.observableArrayList(Category.values()));
         catFilter.setValue(Category.CPU);
+
+        ComboBox<String> salesCatFilter = new ComboBox<>();
+        salesCatFilter.getItems().add("Όλες");
+        for (Category c : Category.values()) salesCatFilter.getItems().add(c.name());
+        salesCatFilter.getSelectionModel().selectFirst();
 
         TextField minPriceField = new TextField("0");
         minPriceField.setPromptText("Από €");
@@ -54,8 +68,8 @@ public class AdminReportsTab {
         maxPriceField.setPrefWidth(95);
         maxPriceField.setStyle(inputStyle());
 
-        TextField stockLimitField = new TextField("10");
-        stockLimitField.setPromptText("Όριο (π.χ. 10)");
+        TextField stockLimitField = new TextField("5");
+        stockLimitField.setPromptText("Όριο (π.χ. 5)");
         stockLimitField.setPrefWidth(140);
         stockLimitField.setStyle(inputStyle());
 
@@ -64,9 +78,9 @@ public class AdminReportsTab {
         emailFilterField.setPrefWidth(240);
         emailFilterField.setStyle(inputStyle());
 
-        TextField socketField = new TextField("AM4");
-        socketField.setPromptText("Socket (π.χ. AM4, AM5, LGA1700)");
-        socketField.setPrefWidth(180);
+        TextField socketField = new TextField("AM5");
+        socketField.setPromptText("Socket (π.χ. AM4, AM5, LGA1700) ή κενό");
+        socketField.setPrefWidth(200);
         socketField.setStyle(inputStyle());
 
         HBox dynamicParamsBox = new HBox(10);
@@ -87,8 +101,10 @@ public class AdminReportsTab {
                 case 0 -> dynamicParamsBox.getChildren().addAll(fieldLbl("Κατηγορία:"), catFilter, fieldLbl("Από €:"), minPriceField, fieldLbl("Έως €:"), maxPriceField);
                 case 1 -> dynamicParamsBox.getChildren().addAll(fieldLbl("Όριο Stock (<):"), stockLimitField);
                 case 2 -> dynamicParamsBox.getChildren().addAll(fieldLbl("Email Πελάτη:"), emailFilterField);
-                case 3 -> dynamicParamsBox.getChildren().addAll(new Label("Υπολογίζεται αυτόματα για όλες τις κατηγορίες."));
+                case 3 -> dynamicParamsBox.getChildren().addAll(new Label("Υπολογίζεται για όλες τις κατηγορίες (GROUP BY)."));
                 case 4 -> dynamicParamsBox.getChildren().addAll(fieldLbl("Socket:"), socketField);
+                case 5 -> dynamicParamsBox.getChildren().addAll(fieldLbl("Κατηγορία:"), salesCatFilter);
+                default -> { }
             }
         };
         reportCombo.setOnAction(e -> updateParamsUi.run());
@@ -96,78 +112,80 @@ public class AdminReportsTab {
 
         TextArea resultArea = new TextArea();
         resultArea.setEditable(false);
-        resultArea.setPrefHeight(260);
+        resultArea.setPrefHeight(280);
         resultArea.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 12px;");
         resultArea.setText("Επίλεξε αναφορά, όρισε τα κριτήρια και πάτα «Δημιουργία Αναφοράς».");
 
         runBtn.setOnAction(e -> {
             int idx = reportCombo.getSelectionModel().getSelectedIndex();
-            // TODO (Backend): Αντικατάσταση με HQL / JPQL queries ή Stored Procedures από PostgreSQL
             StringBuilder sb = new StringBuilder();
-            switch (idx) {
-                case 0 -> {
-                    double min = parseDouble(minPriceField.getText(), 0);
-                    double max = parseDouble(maxPriceField.getText(), Double.MAX_VALUE);
-                    List<Product> res = productsList.stream()
-                        .filter(p -> p.getCategory() == catFilter.getValue() && p.getPrice() >= min && p.getPrice() <= max)
-                        .toList();
-                    sb.append(String.format("Κατηγορία: %s | Εύρος Τιμής: %.2f € - %.2f €\n", catFilter.getValue(), min, max));
-                    sb.append("Βρέθηκαν ").append(res.size()).append(" προϊόντα:\n--------------------------------------------------\n");
-                    if (res.isEmpty()) sb.append("Κανένα προϊόν δεν πληροί τα κριτήρια.\n");
-                    res.forEach(p -> sb.append(String.format("- %s | %.2f € | Stock: %d\n", p.getName(), p.getPrice(), p.getStock())));
+            try {
+                switch (idx) {
+                    case 0 -> {
+                        double min = parseDouble(minPriceField.getText(), 0);
+                        double max = parseDouble(maxPriceField.getText(), 1_000_000);
+                        List<Object[]> res = queryService.productsByCategoryAndPrice(catFilter.getValue(), min, max);
+                        sb.append(String.format("Κατηγορία: %s | Εύρος Τιμής: %.2f € - %.2f €%n", catFilter.getValue(), min, max));
+                        sb.append("Βρέθηκαν ").append(res.size()).append(" προϊόντα:\n").append(LINE);
+                        if (res.isEmpty()) sb.append("Κανένα προϊόν δεν πληροί τα κριτήρια.\n");
+                        res.forEach(r -> sb.append(String.format("- %s %s | %.2f € | Stock: %s%n", r[0], r[1], num(r[2]), r[3])));
+                    }
+                    case 1 -> {
+                        int limit = (int) parseDouble(stockLimitField.getText(), 5);
+                        List<Object[]> res = queryService.lowStockProducts(limit);
+                        sb.append("Εξαρτήματα με απόθεμα < ").append(limit).append(" (Βρέθηκαν: ").append(res.size()).append("):\n").append(LINE);
+                        if (res.isEmpty()) sb.append("Όλα τα προϊόντα έχουν απόθεμα >= ").append(limit).append(".\n");
+                        res.forEach(r -> sb.append(String.format("- [%-11s] %-45s | Stock: %s%n", r[0], r[1] + " " + r[2], r[3])));
+                    }
+                    case 2 -> {
+                        String email = emailFilterField.getText().trim();
+                        List<Object[]> res = queryService.customerOrders(email);
+                        sb.append("Παραγγελίες για: ").append(email.isEmpty() ? "Όλους τους πελάτες" : email).append("\n").append(LINE);
+                        if (res.isEmpty()) sb.append("Δεν βρέθηκαν παραγγελίες.\n");
+                        double sum = 0;
+                        for (Object[] r : res) {
+                            String date = r[1] instanceof LocalDateTime d ? d.format(DATE_FMT) : String.valueOf(r[1]);
+                            String status = r[3] instanceof CustomerOrder.Status st ? OrderService.statusLabel(st) : String.valueOf(r[3]);
+                            sb.append(String.format("- #%s | %s | %-22s | %-14s | %s τεμ. | %.2f €%n", r[0], date, r[2], status, r[5], num(r[4])));
+                            sum += num(r[4]);
+                        }
+                        if (!res.isEmpty()) sb.append(LINE).append(String.format("Σύνολο αγορών: %.2f €%n", sum));
+                    }
+                    case 3 -> {
+                        List<Object[]> res = queryService.categorySummary();
+                        sb.append("Σύνοψη Αποθήκης ανά Κατηγορία:\n").append(LINE);
+                        res.forEach(r -> sb.append(String.format("- %-12s | Προϊόντα: %3s | Τεμάχια: %4s | Μέση Τιμή: %8.2f € | Αξία Αποθέματος: %10.2f €%n",
+                            r[0], r[1], r[4], num(r[2]), num(r[3]))));
+                    }
+                    case 4 -> {
+                        String sock = socketField.getText().trim();
+                        List<Object[]> res = queryService.cpusBySocket(sock);
+                        sb.append("Επεξεργαστές για Socket: ").append(sock.isEmpty() ? "Όλα" : sock).append(" (Βρέθηκαν: ").append(res.size()).append(")\n").append(LINE);
+                        if (res.isEmpty()) sb.append("Δεν βρέθηκαν επεξεργαστές για αυτό το socket.\n");
+                        res.forEach(r -> sb.append(String.format("- %-35s | Socket: %-9s | %8.2f € | Stock: %s%n", r[0] + " " + r[1], r[2], num(r[3]), r[4])));
+                    }
+                    case 5 -> {
+                        String sel = salesCatFilter.getValue();
+                        Category cat = "Όλες".equals(sel) ? null : Category.valueOf(sel);
+                        List<Object[]> res = queryService.bestSellers(cat);
+                        sb.append("Πωλήσεις ανά προϊόν").append(cat == null ? "" : " (" + cat + ")").append(":\n").append(LINE);
+                        if (res.isEmpty()) sb.append("Δεν υπάρχουν ακόμα πωλήσεις.\n");
+                        res.forEach(r -> sb.append(String.format("- %-45s | Τεμάχια: %3s | Έσοδα: %9.2f €%n", r[0] + " " + r[1], r[2], num(r[3]))));
+                    }
+                    default -> { }
                 }
-                case 1 -> {
-                    int limit = (int) parseDouble(stockLimitField.getText(), 10);
-                    List<Product> res = productsList.stream()
-                        .filter(p -> p.getStock() < limit)
-                        .toList();
-                    sb.append("Εξαρτήματα με απόθεμα < ").append(limit).append(" τεμάχια (Βρέθηκαν: ").append(res.size()).append("):\n");
-                    sb.append("--------------------------------------------------\n");
-                    if (res.isEmpty()) sb.append("Όλα τα προϊόντα έχουν απόθεμα >= ").append(limit).append(".\n");
-                    res.forEach(p -> sb.append(String.format("- [%-11s] %-35s | Stock: %d\n", p.getCategory().name(), p.getName(), p.getStock())));
-                }
-                case 2 -> {
-                    String email = emailFilterField.getText().trim().toLowerCase();
-                    List<String[]> mockOrders = List.of(
-                        new String[]{"#1042", "demo@omnirig.gr", "2026-11-23", "Ολοκληρωμένη", "698,30 €"},
-                        new String[]{"#1039", "demo@omnirig.gr", "2026-11-18", "Σε επεξεργασία", "259,00 €"},
-                        new String[]{"#1035", "test@omnirig.gr", "2026-11-15", "Απεστάλη", "139,80 €"}
-                    );
-                    List<String[]> res = mockOrders.stream()
-                        .filter(o -> email.isEmpty() || o[1].equalsIgnoreCase(email))
-                        .toList();
-                    sb.append("Παραγγελίες για: ").append(email.isEmpty() ? "Όλους τους πελάτες" : email).append("\n");
-                    sb.append("--------------------------------------------------\n");
-                    if (res.isEmpty()) sb.append("Δεν βρέθηκαν παραγγελίες για αυτό το email.\n");
-                    res.forEach(o -> sb.append(String.format("- %s | %s | %s | %-15s | %s\n", o[0], o[2], o[1], o[3], o[4])));
-                }
-                case 3 -> {
-                    Map<Category, List<Product>> grouped = productsList.stream().collect(Collectors.groupingBy(Product::getCategory));
-                    sb.append("Σύνοψη Αποθήκης ανά Κατηγορία:\n--------------------------------------------------\n");
-                    grouped.forEach((cat, list) -> {
-                        double avg = list.stream().mapToDouble(Product::getPrice).average().orElse(0);
-                        double totalVal = list.stream().mapToDouble(p -> p.getPrice() * p.getStock()).sum();
-                        sb.append(String.format("- %-12s | Προϊόντα: %2d | Μέση Τιμή: %7.2f € | Αξία Αποθέματος: %9.2f €\n",
-                            cat.name(), list.size(), avg, totalVal));
-                    });
-                }
-                case 4 -> {
-                    String sock = socketField.getText().trim();
-                    List<Product> res = productsList.stream()
-                        .filter(p -> p.getCategory() == Category.CPU)
-                        .filter(p -> sock.isEmpty() || CompatibilityEngine.getString(p, "socket").equalsIgnoreCase(sock))
-                        .toList();
-                    sb.append("Διαθέσιμοι CPU για Socket: ").append(sock.isEmpty() ? "Όλα" : sock).append(" (Βρέθηκαν: ").append(res.size()).append(")\n");
-                    sb.append("--------------------------------------------------\n");
-                    if (res.isEmpty()) sb.append("Δεν βρέθηκαν επεξεργαστές για αυτό το socket.\n");
-                    res.forEach(p -> sb.append(String.format("- %s | Socket: %s | %.2f € | Stock: %d\n",
-                        p.getName(), CompatibilityEngine.getString(p, "socket"), p.getPrice(), p.getStock())));
-                }
+            } catch (RuntimeException ex) {
+                sb.setLength(0);
+                sb.append("Σφάλμα: ").append(DbErrors.userMessage(ex));
             }
             resultArea.setText(sb.toString());
         });
 
         card.getChildren().addAll(title, new Separator(), reportCombo, controlsRow, resultArea);
         return card;
+    }
+
+    private static double num(Object o) {
+        return o instanceof Number n ? n.doubleValue() : 0.0;
     }
 }
