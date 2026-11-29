@@ -2,6 +2,8 @@ package com.omnirig.controllers;
 
 import com.omnirig.controllers.admin.*;
 import com.omnirig.models.Product;
+import com.omnirig.services.AdminQueryService;
+import com.omnirig.services.ConcurrencyDemoService;
 import com.omnirig.services.GeminiSpecService;
 import com.omnirig.services.ProductService;
 
@@ -26,6 +28,8 @@ public class AdminPanelController {
     private ObservableList<Product> productsList;
 
     private final GeminiSpecService geminiSpecService = new GeminiSpecService();
+    private final AdminQueryService queryService = new AdminQueryService();
+    private final ConcurrencyDemoService concurrencyService = new ConcurrencyDemoService();
 
     private AdminProductsTab productsTab;
     private AdminLogsTab logsTab;
@@ -37,10 +41,10 @@ public class AdminPanelController {
         this.onExitAdmin = onExitAdmin;
         this.productsList = FXCollections.observableArrayList(productService.getAllProducts());
 
-        this.productsTab = new AdminProductsTab(rootStack, productsList, geminiSpecService, this::refreshProductsTable);
-        this.logsTab = new AdminLogsTab();
-        this.reportsTab = new AdminReportsTab(productsList);
-        this.concurrencyTab = new AdminConcurrencyTab(productsList);
+        this.productsTab = new AdminProductsTab(rootStack, productsList, productService, geminiSpecService, this::refreshProductsTable);
+        this.logsTab = new AdminLogsTab(queryService);
+        this.reportsTab = new AdminReportsTab(queryService);
+        this.concurrencyTab = new AdminConcurrencyTab(productsList, concurrencyService, this::refreshProductsTable);
 
         showProductsTab();
     }

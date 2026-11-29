@@ -3,10 +3,13 @@ package com.omnirig.controllers;
 import com.omnirig.models.Category;
 import com.omnirig.models.Product;
 import com.omnirig.models.SavedBuild;
+import com.omnirig.db.DbErrors;
 import com.omnirig.services.AuthService;
-import com.omnirig.services.MockAuthService;
-import com.omnirig.services.MockProductService;
+import com.omnirig.services.HibernateAuthService;
+import com.omnirig.services.HibernateProductService;
+import com.omnirig.services.OrderService;
 import com.omnirig.services.ProductService;
+import com.omnirig.services.SavedBuildService;
 import com.omnirig.utils.AuthModalHelper;
 import com.omnirig.utils.CatalogFilterBarHelper;
 import com.omnirig.utils.ModalOverlayHelper;
@@ -54,10 +57,11 @@ public class CustomerDashboardController {
     @FXML private Label sectionTitle;
     @FXML private Button cartButton;
 
-    private final ProductService productService = new MockProductService();
-    private final AuthService authService = new MockAuthService();
+    private final ProductService productService = new HibernateProductService();
+    private final AuthService authService = new HibernateAuthService();
+    private final OrderService orderService = new OrderService();
+    private final SavedBuildService buildService = new SavedBuildService();
     private final Map<Product, Integer> cart = new LinkedHashMap<>();
-    private final Map<String, List<SavedBuild>> savedBuildsByEmail = new HashMap<>();
     private CheckoutController.CustomerProfile loggedInUser = null;
 
     private Category selectedCategory = null;
@@ -221,9 +225,10 @@ public class CustomerDashboardController {
             ScrollPane checkoutPane = loader.load();
 
             CheckoutController controller = loader.getController();
-            controller.init(cart, user, this::handleOpenCart, () -> {
+            controller.init(cart, user, orderService, this::handleOpenCart, () -> {
                 updateCartButtonLabel();
-                showCatalogView();
+                // Επαναφόρτωση καταλόγου ώστε να φαίνεται το νέο απόθεμα
+                handleCategorySelected(selectedCategory);
             });
             setCenterView(checkoutPane);
         } catch (IOException e) {
@@ -270,11 +275,19 @@ public class CustomerDashboardController {
 
     private void saveBuildForCurrentUser(String buildName, Map<Category, Product> parts) {
         if (loggedInUser == null) return;
-        double total = parts.values().stream().mapToDouble(Product::getPrice).sum();
-        SavedBuild sb = new SavedBuild(UUID.randomUUID().toString(), buildName, parts, total);
-        savedBuildsByEmail
-            .computeIfAbsent(loggedInUser.email().toLowerCase(), k -> new ArrayList<>())
-            .add(sb);
+        try {
+            buildService.saveBuild(loggedInUser.email(), buildName, parts);
+        } catch (RuntimeException e) {
+            showDbError("Αποθήκευση Build", e);
+        }
+    }
+
+    private void showDbError(String title, Throwable e) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText("Η ενέργεια δεν ολοκληρώθηκε");
+        alert.setContentText(DbErrors.userMessage(e));
+        alert.showAndWait();
     }
 
     // --- AUTH & ACCOUNT PAGE ---
@@ -288,28 +301,31 @@ public class CustomerDashboardController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/omnirig/views/Account.fxml"));
             ScrollPane accountPane = loader.load();
 
-            List<SavedBuild> userBuilds = savedBuildsByEmail
-                .computeIfAbsent(loggedInUser.email().toLowerCase(), k -> new ArrayList<>());
+            String email = loggedInUser.email();
+            List<SavedBuild> userBuilds = new ArrayList<>(buildService.getBuilds(email));
 
             AccountController controller = loader.getController();
             controller.init(
                 authService,
                 loggedInUser,
                 userBuilds,
+                () -> orderService.getOrdersForCustomer(email),
                 this::showCatalogView,
                 updatedUser -> {
                     loggedInUser = updatedUser;
                     accountButton.setText(updatedUser.firstName());
                 },
                 build -> openPcBuilderWith(build.parts()),
-                build -> userBuilds.remove(build),
+                build -> {
+                    buildService.deleteBuild(build.id(), email);
+                    userBuilds.remove(build);
+                },
                 () -> {
                     loggedInUser = null;
                     accountButton.setText("Λογαριασμός");
                     showCatalogView();
                 },
                 () -> {
-                    savedBuildsByEmail.remove(loggedInUser.email().toLowerCase());
                     loggedInUser = null;
                     accountButton.setText("Λογαριασμός");
                     showCatalogView();
@@ -318,17 +334,9 @@ public class CustomerDashboardController {
             setCenterView(accountPane);
         } catch (IOException e) {
             e.printStackTrace();
+        } catch (RuntimeException e) {
+            showDbError("Λογαριασμός", e);
         }
-    }
-
-    @FXML
-    public void handleLogin() {
-        openLoginModal(null);
-    }
-
-    @FXML
-    public void handleRegister() {
-        openRegisterModal(null);
     }
 
     private void openLoginModal(Runnable afterLoginAction) {

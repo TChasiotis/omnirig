@@ -1,8 +1,10 @@
 package com.omnirig.controllers.admin;
 
+import com.omnirig.db.DbErrors;
 import com.omnirig.models.Category;
 import com.omnirig.models.Product;
 import com.omnirig.services.GeminiSpecService;
+import com.omnirig.services.ProductService;
 import com.omnirig.utils.ModalOverlayHelper;
 
 import javafx.application.Platform;
@@ -25,16 +27,19 @@ public class AdminProductsTab {
 
     private final StackPane rootStack;
     private final ObservableList<Product> productsList;
+    private final ProductService productService;
     private final GeminiSpecService geminiSpecService;
     private final Runnable onRefreshProducts;
 
     public AdminProductsTab(
         StackPane rootStack,
         ObservableList<Product> productsList,
+        ProductService productService,
         GeminiSpecService geminiSpecService,
         Runnable onRefreshProducts) {
         this.rootStack = rootStack;
         this.productsList = productsList;
+        this.productService = productService;
         this.geminiSpecService = geminiSpecService;
         this.onRefreshProducts = onRefreshProducts;
     }
@@ -100,9 +105,13 @@ public class AdminProductsTab {
                 statusLbl.setText("Επίλεξε πρώτα ένα προϊόν από τη λίστα.");
                 return;
             }
-            // TODO (Backend): Κλήση Hibernate delete() / Stored Procedure για το sel και μετά onRefreshProducts.run();
-            productsList.remove(sel);
-            statusLbl.setText("Το προϊόν «" + sel.getName() + "» διαγράφηκε.");
+            try {
+                productService.deleteProduct(sel.getId()); // stored procedure sp_delete_product
+                onRefreshProducts.run();
+                statusLbl.setText("Το προϊόν «" + sel.getName() + "» διαγράφηκε.");
+            } catch (RuntimeException ex) {
+                statusLbl.setText(DbErrors.userMessage(ex));
+            }
         });
 
         HBox actions = new HBox(10, editBtn, delBtn, statusLbl);
@@ -225,27 +234,26 @@ public class AdminProductsTab {
                     return false;
                 }
 
-                if (isEdit) {
-                    // TODO (Backend): Κλήση Hibernate update() για το existing και μετά onRefreshProducts.run();
-                    existing.setName(name);
-                    existing.setCategory(catCombo.getValue());
-                    existing.setPrice(price);
-                    existing.setStock(stock);
-                    existing.getSpecs().clear();
-                    existing.getSpecs().putAll(workingSpecs);
-                    table.refresh();
-                    statusLbl.setText("Ενημερώθηκε: " + name);
-                } else {
-                    // TODO (Backend): Κλήση Hibernate save() / Stored Procedure για νέο προϊόν και μετά onRefreshProducts.run();
-                    Product created = new Product();
-                    created.setName(name);
-                    created.setCategory(catCombo.getValue());
-                    created.setPrice(price);
-                    created.setStock(stock);
-                    created.getSpecs().putAll(workingSpecs);
-                    productsList.add(created);
-                    statusLbl.setText("Προστέθηκε: " + name + " (" + workingSpecs.size() + " specs)");
+                // Οι αλλαγές γίνονται σε αντίγραφο: αν αποτύχει η βάση, η λίστα μένει όπως ήταν
+                Product draft = new Product();
+                draft.setName(name);
+                draft.setCategory(catCombo.getValue());
+                draft.setPrice(price);
+                draft.setStock(stock);
+                draft.replaceSpecs(workingSpecs);
+                try {
+                    if (isEdit) {
+                        productService.updateProduct(existing.getId(), draft);
+                        statusLbl.setText("Ενημερώθηκε: " + name);
+                    } else {
+                        productService.createProduct(draft);
+                        statusLbl.setText("Προστέθηκε: " + name + " (" + workingSpecs.size() + " specs)");
+                    }
+                } catch (RuntimeException ex) {
+                    showErr(errLbl, DbErrors.userMessage(ex));
+                    return false;
                 }
+                onRefreshProducts.run();
                 return true;
             }
         );

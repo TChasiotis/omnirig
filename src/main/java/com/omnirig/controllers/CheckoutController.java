@@ -1,6 +1,11 @@
 package com.omnirig.controllers;
 
+import com.omnirig.db.DbErrors;
+import com.omnirig.models.CustomerOrder.PaymentMethod;
+import com.omnirig.models.CustomerOrder.ShippingMethod;
 import com.omnirig.models.Product;
+import com.omnirig.services.OrderService;
+import com.omnirig.services.OrderService.OrderRequest;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
@@ -35,6 +40,8 @@ public class CheckoutController {
     @FXML private Label subLbl, extraLbl, grandTotalLbl;
 
     private Map<Product, Integer> cart;
+    private CustomerProfile loggedInUser;
+    private OrderService orderService;
     private Runnable onBackToCart;
     private Runnable onOrderSuccess;
     private double subtotal = 0.0;
@@ -55,8 +62,11 @@ public class CheckoutController {
         invoiceRadio.setToggleGroup(docGroup);
     }
 
-    public void init(Map<Product, Integer> cart, CustomerProfile loggedInUser, Runnable onBackToCart, Runnable onOrderSuccess) {
+    public void init(Map<Product, Integer> cart, CustomerProfile loggedInUser, OrderService orderService,
+                     Runnable onBackToCart, Runnable onOrderSuccess) {
         this.cart = cart;
+        this.loggedInUser = loggedInUser;
+        this.orderService = orderService;
         this.onBackToCart = onBackToCart;
         this.onOrderSuccess = onOrderSuccess;
 
@@ -158,14 +168,41 @@ public class CheckoutController {
 
         // TODO: Όταν συνδεθεί το Stripe, αν payCardRadio.isSelected() -> άνοιγμα Stripe Checkout Session
 
+        boolean sameBilling = sameAsShippingCheck.isSelected();
+        OrderRequest request = new OrderRequest(
+            loggedInUser != null ? loggedInUser.email() : null,
+            text(firstNameField), text(lastNameField), text(emailField), text(phoneField),
+            text(shipAddressField), text(shipCityField), text(shipZipField),
+            sameBilling ? null : text(billAddressField),
+            sameBilling ? null : text(billCityField),
+            sameBilling ? null : text(billZipField),
+            shipPickupRadio.isSelected() ? ShippingMethod.PICKUP : ShippingMethod.COURIER,
+            payCodRadio.isSelected() ? PaymentMethod.COD : payBankRadio.isSelected() ? PaymentMethod.BANK : PaymentMethod.CARD,
+            invoiceRadio.isSelected(), text(afmField), text(doyField), text(companyField),
+            notesArea.getText()
+        );
+
+        int orderId;
+        try {
+            orderId = orderService.placeOrder(request, cart);
+        } catch (RuntimeException ex) {
+            // π.χ. «Ανεπαρκές απόθεμα για ...» από τη sp_add_order_item: όλη η παραγγελία έγινε ROLLBACK
+            showError(DbErrors.userMessage(ex));
+            return;
+        }
+
         Alert ok = new Alert(Alert.AlertType.INFORMATION);
         ok.setTitle("Επιβεβαίωση Παραγγελίας");
-        ok.setHeaderText("Η παραγγελία σου καταχωρήθηκε επιτυχώς!");
+        ok.setHeaderText("Η παραγγελία #" + orderId + " καταχωρήθηκε επιτυχώς!");
         ok.setContentText("Ευχαριστούμε " + firstNameField.getText() + "! Θα λάβεις επιβεβαίωση στο " + emailField.getText() + ".");
         ok.showAndWait();
 
         cart.clear();
         if (onOrderSuccess != null) onOrderSuccess.run();
+    }
+
+    private String text(TextField tf) {
+        return tf.getText() == null ? "" : tf.getText().trim();
     }
 
     private boolean isBlank(TextField tf) {

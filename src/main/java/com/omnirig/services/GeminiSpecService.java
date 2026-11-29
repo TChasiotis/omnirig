@@ -1,17 +1,14 @@
 package com.omnirig.services;
 
 import com.omnirig.models.Category;
-import com.omnirig.services.GeminiPromptBuilder;
+import com.omnirig.utils.EnvConfig;
 import com.omnirig.utils.MiniJson;
 
-import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -104,7 +101,7 @@ public class GeminiSpecService {
     }
 
     private Map<String, Object> fetchSpecs(String productName, Category category) {
-        String apiKey = loadApiKey();
+        String apiKey = EnvConfig.require("GEMINI_API_KEY");
         List<String> models = resolveFlashModels(apiKey);
         String prompt = GeminiPromptBuilder.build(productName, category);
 
@@ -164,29 +161,6 @@ public class GeminiSpecService {
         }
 
         throw new RuntimeException("Όλα τα διαθέσιμα Gemini Flash μοντέλα είναι προσωρινά υπερφορτωμένα (" + lastError + "). Δοκίμασε ξανά σε λίγα δευτερόλεπτα.");
-    }
-
-    private String loadApiKey() {
-        String env = System.getenv("GEMINI_API_KEY");
-        if (env != null && !env.isBlank()) return env.trim();
-
-        for (Path p : List.of(Path.of(".env"), Path.of(System.getProperty("user.dir"), ".env"))) {
-            if (Files.exists(p)) {
-                try {
-                    for (String line : Files.readAllLines(p, StandardCharsets.UTF_8)) {
-                        String trimmed = line.trim();
-                        if (trimmed.startsWith("GEMINI_API_KEY=")) {
-                            String val = trimmed.substring("GEMINI_API_KEY=".length()).trim();
-                            if ((val.startsWith("\"") && val.endsWith("\"")) || (val.startsWith("'") && val.endsWith("'"))) {
-                                val = val.substring(1, val.length() - 1);
-                            }
-                            if (!val.isBlank()) return val.trim();
-                        }
-                    }
-                } catch (IOException ignored) {}
-            }
-        }
-        throw new IllegalStateException("Δεν βρέθηκε το GEMINI_API_KEY στο αρχείο .env.");
     }
 
     private static String escapeJson(String s) {

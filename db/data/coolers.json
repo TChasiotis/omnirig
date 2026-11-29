@@ -1,0 +1,342 @@
+[
+    {
+        "brand": "DeepCool",
+        "model": "AG400",
+        "price_eur": 24.9,
+        "type": "Air",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1151",
+            "LGA 1200",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 150,
+        "radiator_size_mm": null,
+        "max_tdp_w": 220,
+        "fan_count": 1,
+        "fan_size_mm": 120,
+        "max_noise_db": 31.6,
+        "rgb": false,
+        "color": "Black/Silver"
+    },
+    {
+        "brand": "Arctic",
+        "model": "Freezer 36 ARGB",
+        "price_eur": 34.9,
+        "type": "Air",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 159,
+        "radiator_size_mm": null,
+        "max_tdp_w": 220,
+        "fan_count": 2,
+        "fan_size_mm": 120,
+        "max_noise_db": 28.0,
+        "rgb": true,
+        "color": "Black"
+    },
+    {
+        "brand": "Thermalright",
+        "model": "Peerless Assassin 120 SE",
+        "price_eur": 39.9,
+        "type": "Air",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1151",
+            "LGA 1200",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 155,
+        "radiator_size_mm": null,
+        "max_tdp_w": 265,
+        "fan_count": 2,
+        "fan_size_mm": 120,
+        "max_noise_db": 25.6,
+        "rgb": false,
+        "color": "Black"
+    },
+    {
+        "brand": "Thermalright",
+        "model": "Phantom Spirit 120 EVO",
+        "price_eur": 49.9,
+        "type": "Air",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1151",
+            "LGA 1200",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 157,
+        "radiator_size_mm": null,
+        "max_tdp_w": 280,
+        "fan_count": 2,
+        "fan_size_mm": 120,
+        "max_noise_db": 27.0,
+        "rgb": true,
+        "color": "Black"
+    },
+    {
+        "brand": "be quiet!",
+        "model": "Pure Rock 2 Black",
+        "price_eur": 39.9,
+        "type": "Air",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1151",
+            "LGA 1200",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 155,
+        "radiator_size_mm": null,
+        "max_tdp_w": 150,
+        "fan_count": 1,
+        "fan_size_mm": 120,
+        "max_noise_db": 26.8,
+        "rgb": false,
+        "color": "Black"
+    },
+    {
+        "brand": "DeepCool",
+        "model": "AK620 Digital",
+        "price_eur": 74.9,
+        "type": "Air",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1151",
+            "LGA 1200",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 162,
+        "radiator_size_mm": null,
+        "max_tdp_w": 260,
+        "fan_count": 2,
+        "fan_size_mm": 120,
+        "max_noise_db": 28.0,
+        "rgb": true,
+        "color": "Black"
+    },
+    {
+        "brand": "be quiet!",
+        "model": "Dark Rock Pro 5",
+        "price_eur": 89.9,
+        "type": "Air",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1151",
+            "LGA 1200",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 168,
+        "radiator_size_mm": null,
+        "max_tdp_w": 270,
+        "fan_count": 2,
+        "fan_size_mm": 135,
+        "max_noise_db": 23.3,
+        "rgb": false,
+        "color": "Black"
+    },
+    {
+        "brand": "Noctua",
+        "model": "NH-D15 chromax.black",
+        "price_eur": 114.9,
+        "type": "Air",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1151",
+            "LGA 1200",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 165,
+        "radiator_size_mm": null,
+        "max_tdp_w": 280,
+        "fan_count": 2,
+        "fan_size_mm": 140,
+        "max_noise_db": 24.6,
+        "rgb": false,
+        "color": "Black"
+    },
+    {
+        "brand": "Noctua",
+        "model": "NH-L9i-17xx Low Profile",
+        "price_eur": 49.9,
+        "type": "Air",
+        "supported_sockets": [
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 37,
+        "radiator_size_mm": null,
+        "max_tdp_w": 95,
+        "fan_count": 1,
+        "fan_size_mm": 92,
+        "max_noise_db": 23.6,
+        "rgb": false,
+        "color": "Brown/Silver"
+    },
+    {
+        "brand": "Arctic",
+        "model": "Liquid Freezer III 240",
+        "price_eur": 79.9,
+        "type": "AIO",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 68,
+        "radiator_size_mm": 240,
+        "max_tdp_w": 300,
+        "fan_count": 2,
+        "fan_size_mm": 120,
+        "max_noise_db": 25.0,
+        "rgb": false,
+        "color": "Black"
+    },
+    {
+        "brand": "Arctic",
+        "model": "Liquid Freezer III 360 A-RGB",
+        "price_eur": 109.9,
+        "type": "AIO",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 68,
+        "radiator_size_mm": 360,
+        "max_tdp_w": 350,
+        "fan_count": 3,
+        "fan_size_mm": 120,
+        "max_noise_db": 25.5,
+        "rgb": true,
+        "color": "White"
+    },
+    {
+        "brand": "DeepCool",
+        "model": "LS520 SE 240mm",
+        "price_eur": 84.9,
+        "type": "AIO",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1151",
+            "LGA 1200",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 55,
+        "radiator_size_mm": 240,
+        "max_tdp_w": 280,
+        "fan_count": 2,
+        "fan_size_mm": 120,
+        "max_noise_db": 32.9,
+        "rgb": true,
+        "color": "Black"
+    },
+    {
+        "brand": "Corsair",
+        "model": "iCUE LINK TITAN 360 RX RGB",
+        "price_eur": 179.0,
+        "type": "AIO",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 56,
+        "radiator_size_mm": 360,
+        "max_tdp_w": 350,
+        "fan_count": 3,
+        "fan_size_mm": 120,
+        "max_noise_db": 36.0,
+        "rgb": true,
+        "color": "Black"
+    },
+    {
+        "brand": "NZXT",
+        "model": "Kraken 240 RGB",
+        "price_eur": 159.0,
+        "type": "AIO",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1151",
+            "LGA 1200",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 56,
+        "radiator_size_mm": 240,
+        "max_tdp_w": 280,
+        "fan_count": 2,
+        "fan_size_mm": 120,
+        "max_noise_db": 30.6,
+        "rgb": true,
+        "color": "White"
+    },
+    {
+        "brand": "NZXT",
+        "model": "Kraken Elite 360 RGB",
+        "price_eur": 279.0,
+        "type": "AIO",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1151",
+            "LGA 1200",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 60,
+        "radiator_size_mm": 360,
+        "max_tdp_w": 350,
+        "fan_count": 3,
+        "fan_size_mm": 120,
+        "max_noise_db": 30.6,
+        "rgb": true,
+        "color": "Black"
+    },
+    {
+        "brand": "Lian Li",
+        "model": "Galahad II Trinity 360 SL-INF",
+        "price_eur": 189.0,
+        "type": "AIO",
+        "supported_sockets": [
+            "AM4",
+            "AM5",
+            "LGA 1151",
+            "LGA 1200",
+            "LGA 1700",
+            "LGA 1851"
+        ],
+        "height_mm": 62,
+        "radiator_size_mm": 360,
+        "max_tdp_w": 350,
+        "fan_count": 3,
+        "fan_size_mm": 120,
+        "max_noise_db": 29.0,
+        "rgb": true,
+        "color": "White"
+    }
+]

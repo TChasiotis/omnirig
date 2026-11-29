@@ -1,0 +1,1240 @@
+[
+    {
+        "brand": "AMD",
+        "model": "Ryzen 5 3600",
+        "price_eur": 79.9,
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 3.6,
+        "boost_clock_ghz": 4.2,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 5 3600X",
+        "price_eur": 94.9,
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 3.8,
+        "boost_clock_ghz": 4.4,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 95,
+        "tdp_max_w": 95,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 3700X",
+        "price_eur": 129.0,
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.6,
+        "boost_clock_ghz": 4.4,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 3800X",
+        "price_eur": 145.0,
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.9,
+        "boost_clock_ghz": 4.5,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 105,
+        "tdp_max_w": 105,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 9 3900X",
+        "price_eur": 219.0,
+        "socket": "AM4",
+        "cores": 12,
+        "threads": 24,
+        "base_clock_ghz": 3.8,
+        "boost_clock_ghz": 4.6,
+        "cache_l3_mb": 64,
+        "tdp_base_w": 105,
+        "tdp_max_w": 105,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 9 3950X",
+        "price_eur": 299.0,
+        "socket": "AM4",
+        "cores": 16,
+        "threads": 32,
+        "base_clock_ghz": 3.5,
+        "boost_clock_ghz": 4.7,
+        "cache_l3_mb": 64,
+        "tdp_base_w": 105,
+        "tdp_max_w": 105,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 5 5500",
+        "price_eur": 82.9,
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 3.6,
+        "boost_clock_ghz": 4.2,
+        "cache_l3_mb": 16,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 5 5600",
+        "price_eur": 109.9,
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 3.5,
+        "boost_clock_ghz": 4.4,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 5 5600G",
+        "price_eur": 119.9,
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 3.9,
+        "boost_clock_ghz": 4.4,
+        "cache_l3_mb": 16,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 5 5600X",
+        "price_eur": 124.9,
+        "socket": "AM4",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 3.7,
+        "boost_clock_ghz": 4.6,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 65,
+        "tdp_max_w": 76,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 5700G",
+        "price_eur": 159.0,
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.8,
+        "boost_clock_ghz": 4.6,
+        "cache_l3_mb": 16,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 5700X",
+        "price_eur": 154.9,
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.4,
+        "boost_clock_ghz": 4.6,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 65,
+        "tdp_max_w": 76,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 5700X3D",
+        "price_eur": 219.0,
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.0,
+        "boost_clock_ghz": 4.1,
+        "cache_l3_mb": 96,
+        "tdp_base_w": 105,
+        "tdp_max_w": 105,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 5800X",
+        "price_eur": 179.0,
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.8,
+        "boost_clock_ghz": 4.7,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 105,
+        "tdp_max_w": 142,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 5800X3D",
+        "price_eur": 319.0,
+        "socket": "AM4",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.4,
+        "boost_clock_ghz": 4.5,
+        "cache_l3_mb": 96,
+        "tdp_base_w": 105,
+        "tdp_max_w": 105,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 9 5900X",
+        "price_eur": 249.0,
+        "socket": "AM4",
+        "cores": 12,
+        "threads": 24,
+        "base_clock_ghz": 3.7,
+        "boost_clock_ghz": 4.8,
+        "cache_l3_mb": 64,
+        "tdp_base_w": 105,
+        "tdp_max_w": 142,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 9 5950X",
+        "price_eur": 329.0,
+        "socket": "AM4",
+        "cores": 16,
+        "threads": 32,
+        "base_clock_ghz": 3.4,
+        "boost_clock_ghz": 4.9,
+        "cache_l3_mb": 64,
+        "tdp_base_w": 105,
+        "tdp_max_w": 142,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 5 7600",
+        "price_eur": 184.9,
+        "socket": "AM5",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 3.8,
+        "boost_clock_ghz": 5.1,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 65,
+        "tdp_max_w": 88,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 5 7600X",
+        "price_eur": 199.9,
+        "socket": "AM5",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 4.7,
+        "boost_clock_ghz": 5.3,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 105,
+        "tdp_max_w": 142,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 7700",
+        "price_eur": 269.0,
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.8,
+        "boost_clock_ghz": 5.3,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 65,
+        "tdp_max_w": 88,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 7700X",
+        "price_eur": 289.0,
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 4.5,
+        "boost_clock_ghz": 5.4,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 105,
+        "tdp_max_w": 142,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 7800X3D",
+        "price_eur": 399.0,
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 4.2,
+        "boost_clock_ghz": 5.0,
+        "cache_l3_mb": 96,
+        "tdp_base_w": 120,
+        "tdp_max_w": 162,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 9 7900X",
+        "price_eur": 359.0,
+        "socket": "AM5",
+        "cores": 12,
+        "threads": 24,
+        "base_clock_ghz": 4.7,
+        "boost_clock_ghz": 5.6,
+        "cache_l3_mb": 64,
+        "tdp_base_w": 170,
+        "tdp_max_w": 230,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 9 7900X3D",
+        "price_eur": 449.0,
+        "socket": "AM5",
+        "cores": 12,
+        "threads": 24,
+        "base_clock_ghz": 4.4,
+        "boost_clock_ghz": 5.6,
+        "cache_l3_mb": 128,
+        "tdp_base_w": 120,
+        "tdp_max_w": 162,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 9 7950X",
+        "price_eur": 489.0,
+        "socket": "AM5",
+        "cores": 16,
+        "threads": 32,
+        "base_clock_ghz": 4.5,
+        "boost_clock_ghz": 5.7,
+        "cache_l3_mb": 64,
+        "tdp_base_w": 170,
+        "tdp_max_w": 230,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 9 7950X3D",
+        "price_eur": 579.0,
+        "socket": "AM5",
+        "cores": 16,
+        "threads": 32,
+        "base_clock_ghz": 4.2,
+        "boost_clock_ghz": 5.7,
+        "cache_l3_mb": 128,
+        "tdp_base_w": 120,
+        "tdp_max_w": 162,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 5 8600G",
+        "price_eur": 179.0,
+        "socket": "AM5",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 4.3,
+        "boost_clock_ghz": 5.0,
+        "cache_l3_mb": 16,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 8700G",
+        "price_eur": 269.0,
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 4.2,
+        "boost_clock_ghz": 5.1,
+        "cache_l3_mb": 16,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 5 9600X",
+        "price_eur": 229.0,
+        "socket": "AM5",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 3.9,
+        "boost_clock_ghz": 5.4,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 65,
+        "tdp_max_w": 88,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 9700X",
+        "price_eur": 329.0,
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.8,
+        "boost_clock_ghz": 5.5,
+        "cache_l3_mb": 32,
+        "tdp_base_w": 65,
+        "tdp_max_w": 88,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 7 9800X3D",
+        "price_eur": 519.0,
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 4.7,
+        "boost_clock_ghz": 5.2,
+        "cache_l3_mb": 96,
+        "tdp_base_w": 120,
+        "tdp_max_w": 162,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 9 9900X",
+        "price_eur": 429.0,
+        "socket": "AM5",
+        "cores": 12,
+        "threads": 24,
+        "base_clock_ghz": 4.4,
+        "boost_clock_ghz": 5.6,
+        "cache_l3_mb": 64,
+        "tdp_base_w": 120,
+        "tdp_max_w": 162,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "AMD",
+        "model": "Ryzen 9 9950X",
+        "price_eur": 599.0,
+        "socket": "AM5",
+        "cores": 16,
+        "threads": 32,
+        "base_clock_ghz": 4.3,
+        "boost_clock_ghz": 5.7,
+        "cache_l3_mb": 64,
+        "tdp_base_w": 170,
+        "tdp_max_w": 230,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i3-8100",
+        "price_eur": 59.0,
+        "socket": "LGA 1151",
+        "cores": 4,
+        "threads": 4,
+        "base_clock_ghz": 3.6,
+        "boost_clock_ghz": 3.6,
+        "cache_l3_mb": 6,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-8400",
+        "price_eur": 79.0,
+        "socket": "LGA 1151",
+        "cores": 6,
+        "threads": 6,
+        "base_clock_ghz": 2.8,
+        "boost_clock_ghz": 4.0,
+        "cache_l3_mb": 9,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-8600K",
+        "price_eur": 99.0,
+        "socket": "LGA 1151",
+        "cores": 6,
+        "threads": 6,
+        "base_clock_ghz": 3.6,
+        "boost_clock_ghz": 4.3,
+        "cache_l3_mb": 9,
+        "tdp_base_w": 95,
+        "tdp_max_w": 95,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i7-8700K",
+        "price_eur": 139.0,
+        "socket": "LGA 1151",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 3.7,
+        "boost_clock_ghz": 4.7,
+        "cache_l3_mb": 12,
+        "tdp_base_w": 95,
+        "tdp_max_w": 95,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i3-9100F",
+        "price_eur": 54.9,
+        "socket": "LGA 1151",
+        "cores": 4,
+        "threads": 4,
+        "base_clock_ghz": 3.6,
+        "boost_clock_ghz": 4.2,
+        "cache_l3_mb": 6,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-9400F",
+        "price_eur": 79.9,
+        "socket": "LGA 1151",
+        "cores": 6,
+        "threads": 6,
+        "base_clock_ghz": 2.9,
+        "boost_clock_ghz": 4.1,
+        "cache_l3_mb": 9,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-9600K",
+        "price_eur": 109.0,
+        "socket": "LGA 1151",
+        "cores": 6,
+        "threads": 6,
+        "base_clock_ghz": 3.7,
+        "boost_clock_ghz": 4.6,
+        "cache_l3_mb": 9,
+        "tdp_base_w": 95,
+        "tdp_max_w": 95,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i7-9700K",
+        "price_eur": 159.0,
+        "socket": "LGA 1151",
+        "cores": 8,
+        "threads": 8,
+        "base_clock_ghz": 3.6,
+        "boost_clock_ghz": 4.9,
+        "cache_l3_mb": 12,
+        "tdp_base_w": 95,
+        "tdp_max_w": 95,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i9-9900K",
+        "price_eur": 229.0,
+        "socket": "LGA 1151",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.6,
+        "boost_clock_ghz": 5.0,
+        "cache_l3_mb": 16,
+        "tdp_base_w": 95,
+        "tdp_max_w": 119,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i3-10100F",
+        "price_eur": 64.9,
+        "socket": "LGA 1200",
+        "cores": 4,
+        "threads": 8,
+        "base_clock_ghz": 3.6,
+        "boost_clock_ghz": 4.3,
+        "cache_l3_mb": 6,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-10400F",
+        "price_eur": 89.9,
+        "socket": "LGA 1200",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 2.9,
+        "boost_clock_ghz": 4.3,
+        "cache_l3_mb": 12,
+        "tdp_base_w": 65,
+        "tdp_max_w": 65,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-10600K",
+        "price_eur": 129.0,
+        "socket": "LGA 1200",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 4.1,
+        "boost_clock_ghz": 4.8,
+        "cache_l3_mb": 12,
+        "tdp_base_w": 125,
+        "tdp_max_w": 125,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i7-10700K",
+        "price_eur": 189.0,
+        "socket": "LGA 1200",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.8,
+        "boost_clock_ghz": 5.1,
+        "cache_l3_mb": 16,
+        "tdp_base_w": 125,
+        "tdp_max_w": 229,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i9-10900K",
+        "price_eur": 259.0,
+        "socket": "LGA 1200",
+        "cores": 10,
+        "threads": 20,
+        "base_clock_ghz": 3.7,
+        "boost_clock_ghz": 5.3,
+        "cache_l3_mb": 20,
+        "tdp_base_w": 125,
+        "tdp_max_w": 250,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "3.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-11400F",
+        "price_eur": 99.9,
+        "socket": "LGA 1200",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 2.6,
+        "boost_clock_ghz": 4.4,
+        "cache_l3_mb": 12,
+        "tdp_base_w": 65,
+        "tdp_max_w": 154,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-11600K",
+        "price_eur": 144.9,
+        "socket": "LGA 1200",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 3.9,
+        "boost_clock_ghz": 4.9,
+        "cache_l3_mb": 12,
+        "tdp_base_w": 125,
+        "tdp_max_w": 251,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i7-11700K",
+        "price_eur": 209.0,
+        "socket": "LGA 1200",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.6,
+        "boost_clock_ghz": 5.0,
+        "cache_l3_mb": 16,
+        "tdp_base_w": 125,
+        "tdp_max_w": 251,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i9-11900K",
+        "price_eur": 269.0,
+        "socket": "LGA 1200",
+        "cores": 8,
+        "threads": 16,
+        "base_clock_ghz": 3.5,
+        "boost_clock_ghz": 5.3,
+        "cache_l3_mb": 16,
+        "tdp_base_w": 125,
+        "tdp_max_w": 251,
+        "memory_support": [
+            "DDR4"
+        ],
+        "pcie_version": "4.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i3-12100F",
+        "price_eur": 79.9,
+        "socket": "LGA 1700",
+        "cores": 4,
+        "threads": 8,
+        "base_clock_ghz": 3.3,
+        "boost_clock_ghz": 4.3,
+        "cache_l3_mb": 12,
+        "tdp_base_w": 58,
+        "tdp_max_w": 89,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-12400F",
+        "price_eur": 114.9,
+        "socket": "LGA 1700",
+        "cores": 6,
+        "threads": 12,
+        "base_clock_ghz": 2.5,
+        "boost_clock_ghz": 4.4,
+        "cache_l3_mb": 18,
+        "tdp_base_w": 65,
+        "tdp_max_w": 117,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-12600K",
+        "price_eur": 169.0,
+        "socket": "LGA 1700",
+        "cores": 10,
+        "threads": 16,
+        "base_clock_ghz": 3.7,
+        "boost_clock_ghz": 4.9,
+        "cache_l3_mb": 20,
+        "tdp_base_w": 125,
+        "tdp_max_w": 150,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i7-12700K",
+        "price_eur": 239.0,
+        "socket": "LGA 1700",
+        "cores": 12,
+        "threads": 20,
+        "base_clock_ghz": 3.6,
+        "boost_clock_ghz": 5.0,
+        "cache_l3_mb": 25,
+        "tdp_base_w": 125,
+        "tdp_max_w": 190,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i9-12900K",
+        "price_eur": 319.0,
+        "socket": "LGA 1700",
+        "cores": 16,
+        "threads": 24,
+        "base_clock_ghz": 3.2,
+        "boost_clock_ghz": 5.2,
+        "cache_l3_mb": 30,
+        "tdp_base_w": 125,
+        "tdp_max_w": 241,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i3-13100F",
+        "price_eur": 94.9,
+        "socket": "LGA 1700",
+        "cores": 4,
+        "threads": 8,
+        "base_clock_ghz": 3.4,
+        "boost_clock_ghz": 4.5,
+        "cache_l3_mb": 12,
+        "tdp_base_w": 58,
+        "tdp_max_w": 89,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-13400F",
+        "price_eur": 149.0,
+        "socket": "LGA 1700",
+        "cores": 10,
+        "threads": 16,
+        "base_clock_ghz": 2.5,
+        "boost_clock_ghz": 4.6,
+        "cache_l3_mb": 20,
+        "tdp_base_w": 65,
+        "tdp_max_w": 148,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-13600K",
+        "price_eur": 229.0,
+        "socket": "LGA 1700",
+        "cores": 14,
+        "threads": 20,
+        "base_clock_ghz": 3.5,
+        "boost_clock_ghz": 5.1,
+        "cache_l3_mb": 24,
+        "tdp_base_w": 125,
+        "tdp_max_w": 181,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i7-13700K",
+        "price_eur": 319.0,
+        "socket": "LGA 1700",
+        "cores": 16,
+        "threads": 24,
+        "base_clock_ghz": 3.4,
+        "boost_clock_ghz": 5.4,
+        "cache_l3_mb": 30,
+        "tdp_base_w": 125,
+        "tdp_max_w": 253,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i9-13900K",
+        "price_eur": 439.0,
+        "socket": "LGA 1700",
+        "cores": 24,
+        "threads": 32,
+        "base_clock_ghz": 3.0,
+        "boost_clock_ghz": 5.8,
+        "cache_l3_mb": 36,
+        "tdp_base_w": 125,
+        "tdp_max_w": 253,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-14400F",
+        "price_eur": 159.0,
+        "socket": "LGA 1700",
+        "cores": 10,
+        "threads": 16,
+        "base_clock_ghz": 2.5,
+        "boost_clock_ghz": 4.7,
+        "cache_l3_mb": 20,
+        "tdp_base_w": 65,
+        "tdp_max_w": 148,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": false
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i5-14600K",
+        "price_eur": 249.0,
+        "socket": "LGA 1700",
+        "cores": 14,
+        "threads": 20,
+        "base_clock_ghz": 3.5,
+        "boost_clock_ghz": 5.3,
+        "cache_l3_mb": 24,
+        "tdp_base_w": 125,
+        "tdp_max_w": 181,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i7-14700K",
+        "price_eur": 369.0,
+        "socket": "LGA 1700",
+        "cores": 20,
+        "threads": 28,
+        "base_clock_ghz": 3.4,
+        "boost_clock_ghz": 5.6,
+        "cache_l3_mb": 33,
+        "tdp_base_w": 125,
+        "tdp_max_w": 253,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core i9-14900K",
+        "price_eur": 489.0,
+        "socket": "LGA 1700",
+        "cores": 24,
+        "threads": 32,
+        "base_clock_ghz": 3.2,
+        "boost_clock_ghz": 6.0,
+        "cache_l3_mb": 36,
+        "tdp_base_w": 125,
+        "tdp_max_w": 253,
+        "memory_support": [
+            "DDR4",
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core Ultra 5 245K",
+        "price_eur": 299.0,
+        "socket": "LGA 1851",
+        "cores": 14,
+        "threads": 14,
+        "base_clock_ghz": 4.2,
+        "boost_clock_ghz": 5.2,
+        "cache_l3_mb": 24,
+        "tdp_base_w": 125,
+        "tdp_max_w": 159,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core Ultra 7 265K",
+        "price_eur": 399.0,
+        "socket": "LGA 1851",
+        "cores": 20,
+        "threads": 20,
+        "base_clock_ghz": 3.9,
+        "boost_clock_ghz": 5.4,
+        "cache_l3_mb": 30,
+        "tdp_base_w": 125,
+        "tdp_max_w": 250,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    },
+    {
+        "brand": "Intel",
+        "model": "Core Ultra 9 285K",
+        "price_eur": 619.0,
+        "socket": "LGA 1851",
+        "cores": 24,
+        "threads": 24,
+        "base_clock_ghz": 3.7,
+        "boost_clock_ghz": 5.7,
+        "cache_l3_mb": 36,
+        "tdp_base_w": 125,
+        "tdp_max_w": 250,
+        "memory_support": [
+            "DDR5"
+        ],
+        "pcie_version": "5.0",
+        "has_integrated_graphics": true
+    }
+]
