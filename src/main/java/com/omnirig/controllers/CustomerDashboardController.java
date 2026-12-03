@@ -129,13 +129,7 @@ public class CustomerDashboardController {
         }).whenComplete((products, ex) -> Platform.runLater(() -> {
             if (ex != null) {
                 Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setTitle("OmniRig");
-                alert.setHeaderText("Δεν ήταν δυνατή η σύνδεση με τη βάση δεδομένων");
-                alert.setContentText(DbErrors.userMessage(cause)
-                    + "\n\nΈλεγξε ότι το VPN της σχολής είναι ενεργό και ότι το αρχείο .env έχει τα σωστά στοιχεία.");
-                alert.showAndWait();
-                Platform.exit();
+                showConnectionErrorModal(DbErrors.userMessage(cause));
                 return;
             }
             allProductsCache = products;
@@ -145,6 +139,46 @@ public class CustomerDashboardController {
             filterBarHelper.rebuildFiltersFor(null, allProductsCache);
             renderProducts(allProductsCache);
         }));
+    }
+
+    private void showConnectionErrorModal(String details) {
+        if (rootStack == null) {
+            Platform.exit();
+            return;
+        }
+        StackPane backdrop = new StackPane();
+        backdrop.setStyle("-fx-background-color: rgba(15, 23, 42, 0.62);");
+        backdrop.setAlignment(Pos.CENTER);
+
+        VBox modal = new VBox(14);
+        modal.setAlignment(Pos.CENTER);
+        modal.setMaxWidth(430);
+        modal.setMaxHeight(Region.USE_PREF_SIZE);
+        modal.setPadding(new Insets(30, 32, 26, 32));
+        modal.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 16; "
+            + "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.28), 28, 0, 0, 8);");
+
+        Label icon = new Label("✕");
+        icon.setAlignment(Pos.CENTER);
+        icon.setPrefSize(54, 54);
+        icon.setStyle("-fx-background-color: #FEE2E2; -fx-text-fill: #DC2626; "
+            + "-fx-font-size: 24px; -fx-font-weight: bold; -fx-background-radius: 27;");
+
+        Label title = new Label("Αδυναμία σύνδεσης με τη βάση");
+        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
+
+        Label body = new Label(details + "\n\nΑν το πρόβλημα επιμένει, έλεγξε τα στοιχεία σύνδεσης στο αρχείο .env.");        body.setWrapText(true);
+        body.setStyle("-fx-font-size: 13px; -fx-text-fill: #475569; -fx-text-alignment: center;");
+
+        Button exitBtn = new Button("Κλείσιμο Εφαρμογής");
+        exitBtn.setMaxWidth(Double.MAX_VALUE);
+        exitBtn.setStyle("-fx-background-color: #DC2626; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
+            + "-fx-font-size: 14px; -fx-padding: 11 20; -fx-background-radius: 10; -fx-cursor: hand;");
+        exitBtn.setOnAction(e -> Platform.exit());
+
+        modal.getChildren().addAll(icon, title, body, exitBtn);
+        backdrop.getChildren().add(modal);
+        rootStack.getChildren().add(backdrop);
     }
 
     private void reloadCatalogFromDbAsync() {
