@@ -40,8 +40,6 @@
                            </children>
                         </VBox>
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button text="Επιστροφή στο Κατάστημα" onAction="#handleExitAdmin" minWidth="-Infinity"
-                                style="-fx-background-color: #1E293B; -fx-text-fill: #F8FAFC; -fx-font-weight: bold; -fx-padding: 9 18; -fx-background-radius: 8; -fx-border-color: #334155; -fx-border-radius: 8; -fx-cursor: hand;" />
                      </children>
                   </HBox>
 

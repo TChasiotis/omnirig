@@ -63,9 +63,9 @@ public class BuildAnalyzer {
         double gpuScore = HardwareScorer.gpuIndex(gpu);
         double cpuScore = HardwareScorer.cpuIndex(cpu);
 
-        double gpuRating = clamp(5.5 + Math.log(Math.max(0.1, gpuScore)) * 2.5, 1.0, 10.0);
+        double gpuRating = clamp(6.0 + Math.log(Math.max(0.1, gpuScore)) * 2.6, 1.0, 10.0);
         double performanceScore = clamp(gpuRating * 0.72 + cpuScore * 0.28, 1.0, 10.0);
-        double balanceScore = clamp(10 - Math.abs(gpuRating - cpuScore) * 1.35, 2.0, 10.0);
+        double balanceScore = clamp(10 - Math.abs(gpuRating - cpuScore) * 1.15, 2.0, 10.0);
 
         double memoryFactor = HardwareScorer.ramFactor(ramProduct);
         double board = HardwareScorer.motherboardFactor(gpu, motherboard);
@@ -81,14 +81,16 @@ public class BuildAnalyzer {
 
         boolean supports4K = gpu != null;
 
-        double averageFps = (fps1080.fortnite() + fps1080.cyberpunk() + fps1080.rdr2()) / 3.0;
-        double valueScore = totalPrice > 0 ? clamp(averageFps / totalPrice * 35, 1, 10) : 1;
+        // Καμπύλη φθίνουσας απόδοσης για ρεαλιστικό Value/Money σε όλα τα budget
+        double valueScore = totalPrice > 0
+            ? clamp((performanceScore / Math.pow(totalPrice / 1000.0, 0.55)) * 1.15, 1.0, 10.0)
+            : 1.0;
 
         double difference = cpuScore - gpuRating;
         String bottleneckVerdict;
-        if (difference < -1.5) {
+        if (difference < -1.8) {
             bottleneckVerdict = "CPU Bottleneck — ο επεξεργαστής ενδέχεται να περιορίζει σημαντικά την GPU, κυρίως σε 1080p.";
-        } else if (difference > 1.5) {
+        } else if (difference > 1.8) {
             bottleneckVerdict = "GPU Limited — η κάρτα γραφικών είναι ο βασικός περιορισμός στις gaming επιδόσεις.";
         } else {
             bottleneckVerdict = "Ισορροπημένο σύστημα — CPU και GPU συνεργάζονται σε καλό επίπεδο.";
@@ -118,12 +120,12 @@ public class BuildAnalyzer {
             double gpu, double cpu, double ramProduct, double motherboard, double cooler,
             double resolutionScale, double cpuInfluence, double vramFactor) {
 
-        double gpuScaling = Math.pow(gpu, 0.82);
+        double gpuScaling = Math.pow(gpu, 0.85);
         double systemFactor = ramProduct * motherboard * cooler * vramFactor;
 
-        double fortnite  = 110 * gpuScaling * resolutionScale * systemFactor * cpuGamingFactor(cpu, cpuInfluence * 1.45);
-        double cyberpunk = 55  * gpuScaling * resolutionScale * systemFactor * cpuGamingFactor(cpu, cpuInfluence * 0.85);
-        double rdr2      = 70  * gpuScaling * resolutionScale * systemFactor * cpuGamingFactor(cpu, cpuInfluence * 0.75);
+        double fortnite  = 130 * gpuScaling * resolutionScale * systemFactor * cpuGamingFactor(cpu, cpuInfluence * 1.45);
+        double cyberpunk = 58  * gpuScaling * resolutionScale * systemFactor * cpuGamingFactor(cpu, cpuInfluence * 0.85);
+        double rdr2      = 72  * gpuScaling * resolutionScale * systemFactor * cpuGamingFactor(cpu, cpuInfluence * 0.75);
 
         return new FpsSet(
             Math.max(1, (int) Math.round(fortnite)),

@@ -29,6 +29,7 @@ public class HibernateProductService implements ProductService {
     public List<Product> getAllProducts() {
         return HibernateUtil.withSession(s ->
             s.createSelectionQuery(PRODUCT_WITH_DETAILS + "order by p.category, b.name, p.model", Product.class)
+                .setFetchSize(500)
                 .getResultList());
     }
 
@@ -38,6 +39,7 @@ public class HibernateProductService implements ProductService {
         return HibernateUtil.withSession(s ->
             s.createSelectionQuery(PRODUCT_WITH_DETAILS + "where p.category = :cat order by b.name, p.model", Product.class)
                 .setParameter("cat", category)
+                .setFetchSize(500)
                 .getResultList());
     }
 
@@ -52,7 +54,8 @@ public class HibernateProductService implements ProductService {
         hql.append(" order by b.name, p.model");
 
         return HibernateUtil.withSession(s -> {
-            SelectionQuery<Product> q = s.createSelectionQuery(hql.toString(), Product.class);
+            SelectionQuery<Product> q = s.createSelectionQuery(hql.toString(), Product.class)
+                .setFetchSize(500);
             if (category != null) q.setParameter("cat", category);
             if (hasKeyword) q.setParameter("kw", "%" + escapeLike(keyword.trim().toLowerCase()) + "%");
             if (maxPrice != null) q.setParameter("maxPrice", maxPrice);

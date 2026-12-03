@@ -38,12 +38,22 @@
 
                <TextField fx:id="searchNameField" onAction="#handleSearch" prefWidth="250.0"
                         promptText="Αναζήτηση εξαρτήματος (π.χ. Ryzen, RTX, NZXT)..." styleClass="search-field" />
-               <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#handleSearch" styleClass="btn-primary" text="Αναζήτηση" />
+               <Button fx:id="searchButton" minWidth="-Infinity" mnemonicParsing="false" onAction="#handleSearch" styleClass="btn-primary" text="Αναζήτηση" />
+
+               <Label fx:id="adminModeBadge" text="ADMIN CONSOLE" visible="false" managed="false"
+                      style="-fx-background-color: rgba(56, 189, 248, 0.15); -fx-text-fill: #38BDF8; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 5 12; -fx-background-radius: 20; -fx-border-color: rgba(56, 189, 248, 0.35); -fx-border-radius: 20;" />
+
                <Region HBox.hgrow="ALWAYS" />
-               <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#handleOpenPcBuilder" styleClass="btn-builder" text="PC Builder" />
+
+               <Button fx:id="pcBuilderButton" minWidth="-Infinity" mnemonicParsing="false" onAction="#handleOpenPcBuilder" styleClass="btn-builder" text="PC Builder" />
                <Button minWidth="-Infinity" fx:id="cartButton" mnemonicParsing="false" onAction="#handleOpenCart" styleClass="btn-outline" text="Καλάθι (0)" />
                <Button fx:id="accountButton" text="Λογαριασμός" onAction="#handleAccountClick"
                style="-fx-background-color: #1E293B; -fx-text-fill: #E2E8F0; -fx-font-weight: bold; -fx-padding: 7 14; -fx-background-radius: 8; -fx-border-color: #334155; -fx-border-radius: 8; -fx-cursor: hand;" />
+
+               <Button fx:id="adminExitButton" text="← Επιστροφή στο Κατάστημα" onAction="#handleExitAdminFromTopBar"
+                       visible="false" managed="false" minWidth="-Infinity"
+                       style="-fx-background-color: #1E293B; -fx-text-fill: #F8FAFC; -fx-font-weight: bold; -fx-padding: 7 16; -fx-background-radius: 8; -fx-border-color: #475569; -fx-border-radius: 8; -fx-cursor: hand;" />
+
                <HBox spacing="4" alignment="CENTER_RIGHT" style="-fx-padding: 0 0 0 8;">
                   <Button fx:id="btnMinimize" styleClass="win-btn" onAction="#handleMinimize"/>
                   <Button fx:id="btnMaximize" styleClass="win-btn" onAction="#handleMaximize"/>
@@ -70,7 +80,8 @@
                      <!-- Δυναμική Μπάρα Φίλτρων & Ταξινόμησης -->
                      <FlowPane fx:id="filterBarBox" hgap="10.0" vgap="8.0" alignment="TOP_CENTER"
                      style="-fx-background-color: #FFFFFF; -fx-padding: 12 16; -fx-background-radius: 12; -fx-border-color: #E2E8F0; -fx-border-radius: 12;" />
-                     <FlowPane fx:id="productGrid" hgap="20.0" vgap="20.0" alignment="TOP_CENTER" />                  </children>
+                     <FlowPane fx:id="productGrid" hgap="20.0" vgap="20.0" alignment="TOP_CENTER" />
+                  </children>
                </VBox>
             </content>
          </ScrollPane>

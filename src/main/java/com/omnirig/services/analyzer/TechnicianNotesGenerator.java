@@ -65,7 +65,7 @@ public final class TechnicianNotesGenerator {
             );
         }
 
-        if (cpu != null && gpu != null && difference < -1.5) {
+        if (cpu != null && gpu != null && difference < -1.8) {
             notes.add(
                 "Ένας ισχυρότερος επεξεργαστής θα μπορούσε να αξιοποιήσει καλύτερα την κάρτα γραφικών."
             );

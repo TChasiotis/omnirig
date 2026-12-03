@@ -278,40 +278,112 @@ public class AccountController {
             title.setText("Ιστορικό Παραγγελιών (" + orders.size() + ")");
             DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
             for (OrderSummary o : orders) {
-                VBox box = new VBox(6);
-                box.setPadding(new Insets(14, 16, 14, 16));
-                box.setStyle("-fx-background-color: #F8FAFC; -fx-background-radius: 10; -fx-border-color: #E2E8F0; -fx-border-radius: 10;");
-
-                HBox header = new HBox(10);
-                header.setAlignment(Pos.CENTER_LEFT);
-                Label idLbl = new Label("Παραγγελία #" + o.id());
-                idLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #0F172A;");
-                Label dateLbl = new Label(o.date() != null ? o.date().format(fmt) : "");
-                dateLbl.setStyle("-fx-text-fill: #64748B; -fx-font-size: 12px;");
-                Label statusLbl = new Label(o.status());
-                statusLbl.setStyle("-fx-background-color: #DCFCE7; -fx-text-fill: #15803D; -fx-font-weight: bold; "
-                    + "-fx-padding: 3 10; -fx-background-radius: 20; -fx-font-size: 11px;");
-                Region sp = new Region();
-                HBox.setHgrow(sp, Priority.ALWAYS);
-                Label totalLbl = new Label(String.format("%.2f €", o.total()));
-                totalLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #2563EB;");
-                header.getChildren().addAll(idLbl, dateLbl, statusLbl, sp, totalLbl);
-                box.getChildren().add(header);
-
-                for (OrderLine line : o.lines()) {
-                    Label l = new Label(String.format("%dx %s  —  %.2f €", line.quantity(), line.productName(), line.unitPrice()));
-                    l.setStyle("-fx-text-fill: #475569; -fx-font-size: 12px;");
-                    box.getChildren().add(l);
-                }
-                if (o.extraFees() > 0) {
-                    Label fees = new Label(String.format("Μεταφορικά / χρεώσεις: %.2f €", o.extraFees()));
-                    fees.setStyle("-fx-text-fill: #64748B; -fx-font-size: 11px;");
-                    box.getChildren().add(fees);
-                }
-                card.getChildren().add(box);
+                card.getChildren().add(createExpandableOrderCard(o, fmt));
             }
         }
         tabContentBox.getChildren().add(card);
+    }
+
+    private VBox createExpandableOrderCard(OrderSummary o, DateTimeFormatter fmt) {
+        String normalStyle = "-fx-background-color: #F8FAFC; -fx-background-radius: 10; "
+            + "-fx-border-color: #E2E8F0; -fx-border-radius: 10; -fx-cursor: hand;";
+        String hoverStyle = "-fx-background-color: #F1F5F9; -fx-background-radius: 10; "
+            + "-fx-border-color: #93C5FD; -fx-border-radius: 10; -fx-cursor: hand;";
+
+        VBox box = new VBox(10);
+        box.setPadding(new Insets(14, 16, 14, 16));
+        box.setStyle(normalStyle);
+
+        int itemCount = o.lines().stream().mapToInt(OrderLine::quantity).sum();
+
+        HBox header = new HBox(10);
+        header.setAlignment(Pos.CENTER_LEFT);
+        Label idLbl = new Label("Παραγγελία #" + o.id());
+        idLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #0F172A;");
+        Label dateLbl = new Label(o.date() != null ? o.date().format(fmt) : "");
+        dateLbl.setStyle("-fx-text-fill: #64748B; -fx-font-size: 12px;");
+        Label statusLbl = new Label(o.status());
+        statusLbl.setStyle("-fx-background-color: #DCFCE7; -fx-text-fill: #15803D; -fx-font-weight: bold; "
+            + "-fx-padding: 3 10; -fx-background-radius: 20; -fx-font-size: 11px;");
+        Label countLbl = new Label(itemCount + (itemCount == 1 ? " προϊόν" : " προϊόντα"));
+        countLbl.setStyle("-fx-background-color: #E2E8F0; -fx-text-fill: #334155; -fx-font-weight: bold; "
+            + "-fx-padding: 3 9; -fx-background-radius: 20; -fx-font-size: 11px;");
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        Label totalLbl = new Label(String.format("%.2f €", o.total()));
+        totalLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #2563EB;");
+        Label toggleLbl = new Label("Λεπτομέρειες ▾");
+        toggleLbl.setStyle("-fx-text-fill: #2563EB; -fx-font-weight: bold; -fx-font-size: 12px;");
+
+        header.getChildren().addAll(idLbl, dateLbl, statusLbl, countLbl, sp, totalLbl, toggleLbl);
+
+        // Αναλυτικές λεπτομέρειες (ανοίγουν με κλικ)
+        VBox detailsBox = new VBox(8);
+        detailsBox.setPadding(new Insets(8, 0, 2, 0));
+        detailsBox.setVisible(false);
+        detailsBox.setManaged(false);
+        detailsBox.getChildren().add(new Separator());
+
+        for (OrderLine line : o.lines()) {
+            HBox row = new HBox(10);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.setPadding(new Insets(4, 8, 4, 8));
+            row.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 6;");
+
+            Label prodLbl = new Label(line.quantity() + "x  " + line.productName());
+            prodLbl.setStyle("-fx-text-fill: #0F172A; -fx-font-size: 12.5px; -fx-font-weight: bold;");
+            HBox.setHgrow(prodLbl, Priority.ALWAYS);
+
+            Label unitLbl = new Label(String.format("%.2f €/τεμ.", line.unitPrice()));
+            unitLbl.setStyle("-fx-text-fill: #64748B; -fx-font-size: 11.5px;");
+
+            Label lineTotalLbl = new Label(String.format("%.2f €", line.unitPrice() * line.quantity()));
+            lineTotalLbl.setMinWidth(75);
+            lineTotalLbl.setAlignment(Pos.CENTER_RIGHT);
+            lineTotalLbl.setStyle("-fx-text-fill: #1E293B; -fx-font-size: 12.5px; -fx-font-weight: bold;");
+
+            row.getChildren().addAll(prodLbl, unitLbl, lineTotalLbl);
+            detailsBox.getChildren().add(row);
+        }
+
+        VBox totalsBox = new VBox(4);
+        totalsBox.setPadding(new Insets(6, 8, 2, 8));
+        totalsBox.getChildren().addAll(
+            summaryRow("Υποσύνολο", String.format("%.2f €", o.subtotal()), false),
+            summaryRow("Μεταφορικά / Χρεώσεις", o.extraFees() == 0 ? "Δωρεάν" : String.format("%.2f €", o.extraFees()), false),
+            summaryRow("Τελικό Σύνολο", String.format("%.2f €", o.total()), true)
+        );
+        detailsBox.getChildren().addAll(new Separator(), totalsBox);
+
+        box.getChildren().addAll(header, detailsBox);
+
+        box.setOnMouseEntered(e -> box.setStyle(hoverStyle));
+        box.setOnMouseExited(e -> box.setStyle(normalStyle));
+        box.setOnMouseClicked(e -> {
+            boolean open = !detailsBox.isVisible();
+            detailsBox.setVisible(open);
+            detailsBox.setManaged(open);
+            toggleLbl.setText(open ? "Απόκρυψη ▴" : "Λεπτομέρειες ▾");
+        });
+
+        return box;
+    }
+
+    private HBox summaryRow(String label, String value, boolean highlight) {
+        HBox row = new HBox(8);
+        row.setAlignment(Pos.CENTER_LEFT);
+        Label l = new Label(label);
+        l.setStyle(highlight
+            ? "-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"
+            : "-fx-font-size: 12px; -fx-text-fill: #64748B;");
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        Label v = new Label(value);
+        v.setStyle(highlight
+            ? "-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2563EB;"
+            : "-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #334155;");
+        row.getChildren().addAll(l, sp, v);
+        return row;
     }
 
     private Label mutedLabel(String text) {

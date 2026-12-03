@@ -66,6 +66,17 @@ public class AdminQueryService {
                 .getResultList());
     }
 
+    /** Διαθέσιμα CPU sockets που υπάρχουν στη βάση (για dropdown φίλτρο). */
+    public List<String> getAvailableCpuSockets() {
+        return HibernateUtil.withSession(s ->
+            s.createSelectionQuery(
+                    "select distinct s.specValue from Product p join p.specRows s "
+                        + "where p.category = :cat and s.specKey = 'socket' "
+                        + "order by s.specValue", String.class)
+                .setParameter("cat", Category.CPU)
+                .getResultList());
+    }
+
     /** 5. Επεξεργαστές ανά socket (κενό = όλα): [brand, model, socket, price, stock] */
     public List<Object[]> cpusBySocket(String socket) {
         boolean all = socket == null || socket.isBlank();

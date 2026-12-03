@@ -4,6 +4,7 @@ import com.omnirig.models.Category;
 import com.omnirig.models.Product;
 import com.omnirig.models.SavedBuild;
 import com.omnirig.db.DbErrors;
+import com.omnirig.db.HibernateUtil;
 import com.omnirig.services.AuthService;
 import com.omnirig.services.HibernateAuthService;
 import com.omnirig.services.HibernateProductService;
@@ -16,8 +17,11 @@ import com.omnirig.utils.ModalOverlayHelper;
 import com.omnirig.utils.ProductUiFactory;
 import com.omnirig.utils.WindowControlsHelper;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.*;
@@ -29,8 +33,11 @@ import javafx.scene.shape.StrokeLineJoin;
 
 import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 
 public class CustomerDashboardController {
+
+    private static final int PAGE_SIZE = 32;
 
     private static final String SVG_USER =
         "M 12 10 m -3.5 0 a 3.5 3.5 0 1 0 7 0 a 3.5 3.5 0 1 0 -7 0 " +
@@ -50,6 +57,10 @@ public class CustomerDashboardController {
     @FXML private Button btnClose;
 
     @FXML private TextField searchNameField;
+    @FXML private Button searchButton;
+    @FXML private Button pcBuilderButton;
+    @FXML private Label adminModeBadge;
+    @FXML private Button adminExitButton;
     @FXML private FlowPane categoryPillsBox;
     @FXML private FlowPane filterBarBox;
     @FXML private Button accountButton;
@@ -63,6 +74,14 @@ public class CustomerDashboardController {
     private final SavedBuildService buildService = new SavedBuildService();
     private final Map<Product, Integer> cart = new LinkedHashMap<>();
     private CheckoutController.CustomerProfile loggedInUser = null;
+
+    // Cache στη RAM + pagination για 0ms σε κατηγορίες, φίλτρα, hover και PC Builder
+    private List<Product> allProductsCache = new ArrayList<>();
+    private final Map<Product, Node> cardCache = new HashMap<>();
+    private List<Product> currentFilteredProducts = new ArrayList<>();
+    private int displayedCount = 0;
+    private boolean isLoading = true;
+    private boolean inAdminMode = false;
 
     private Category selectedCategory = null;
     private WindowControlsHelper windowControls;
@@ -83,10 +102,108 @@ public class CustomerDashboardController {
             this::applySearchAndFilters
         );
         filterBarHelper.buildCategoryPills();
-        filterBarHelper.rebuildFiltersFor(null, productService.getAllProducts());
-
-        renderProducts(productService.getAllProducts());
         updateCartButtonLabel();
+
+        showLoadingState();
+        loadCatalogAsync();
+    }
+
+    private void showLoadingState() {
+        sectionTitle.setText("Φόρτωση καταλόγου...");
+        ProgressIndicator spinner = new ProgressIndicator();
+        spinner.setPrefSize(40, 40);
+        Label msg = new Label("Σύνδεση με τη βάση δεδομένων & φόρτωση προϊόντων...");
+        msg.setStyle("-fx-text-fill: #64748B; -fx-font-size: 14px; -fx-font-weight: bold;");
+
+        VBox box = new VBox(14, spinner, msg);
+        box.setAlignment(Pos.CENTER);
+        box.setPadding(new Insets(60, 20, 60, 20));
+        box.prefWidthProperty().bind(productGrid.widthProperty().subtract(60));
+        productGrid.getChildren().setAll(box);
+    }
+
+    private void loadCatalogAsync() {
+        CompletableFuture.supplyAsync(() -> {
+            HibernateUtil.getSessionFactory();
+            return new ArrayList<>(productService.getAllProducts());
+        }).whenComplete((products, ex) -> Platform.runLater(() -> {
+            if (ex != null) {
+                Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("OmniRig");
+                alert.setHeaderText("Δεν ήταν δυνατή η σύνδεση με τη βάση δεδομένων");
+                alert.setContentText(DbErrors.userMessage(cause)
+                    + "\n\nΈλεγξε ότι το VPN της σχολής είναι ενεργό και ότι το αρχείο .env έχει τα σωστά στοιχεία.");
+                alert.showAndWait();
+                Platform.exit();
+                return;
+            }
+            allProductsCache = products;
+            cardCache.clear();
+            isLoading = false;
+            sectionTitle.setText("Όλα τα Προϊόντα");
+            filterBarHelper.rebuildFiltersFor(null, allProductsCache);
+            renderProducts(allProductsCache);
+        }));
+    }
+
+    private void reloadCatalogFromDbAsync() {
+        CompletableFuture.supplyAsync(() -> new ArrayList<>(productService.getAllProducts()))
+            .whenComplete((products, ex) -> Platform.runLater(() -> {
+                if (ex != null || products == null) return;
+                allProductsCache = products;
+                cardCache.clear();
+                List<Product> catProducts = getCachedProductsByCategory(selectedCategory);
+                filterBarHelper.rebuildFiltersFor(selectedCategory, catProducts);
+                applySearchAndFilters();
+            }));
+    }
+
+    private List<Product> getCachedProductsByCategory(Category category) {
+        if (category == null) return allProductsCache;
+        return allProductsCache.stream()
+            .filter(p -> p.getCategory() == category)
+            .toList();
+    }
+
+    private ProductService cachedProductService() {
+        return new ProductService() {
+            @Override
+            public List<Product> getAllProducts() {
+                return List.copyOf(allProductsCache);
+            }
+
+            @Override
+            public List<Product> getProductsByCategory(Category category) {
+                return getCachedProductsByCategory(category);
+            }
+
+            @Override
+            public List<Product> searchProducts(String keyword, Double maxPrice, Category category) {
+                String q = keyword == null ? "" : keyword.trim().toLowerCase(Locale.ROOT);
+                return getCachedProductsByCategory(category).stream()
+                    .filter(p -> q.isEmpty()
+                        || (p.getName() != null && p.getName().toLowerCase(Locale.ROOT).contains(q))
+                        || (p.getBrand() != null && p.getBrand().toLowerCase(Locale.ROOT).contains(q)))
+                    .filter(p -> maxPrice == null || p.getPrice() <= maxPrice)
+                    .toList();
+            }
+
+            @Override
+            public Product createProduct(Product product) {
+                return productService.createProduct(product);
+            }
+
+            @Override
+            public void updateProduct(int productId, Product edited) {
+                productService.updateProduct(productId, edited);
+            }
+
+            @Override
+            public void deleteProduct(int productId) {
+                productService.deleteProduct(productId);
+            }
+        };
     }
 
     private void setupAccountButtonIcon() {
@@ -121,42 +238,102 @@ public class CustomerDashboardController {
         return iconBox;
     }
 
+    private void setAdminTopBarMode(boolean admin) {
+        inAdminMode = admin;
+        Node[] storeNodes = { searchNameField, searchButton, pcBuilderButton, cartButton, accountButton };
+        for (Node n : storeNodes) {
+            if (n != null) {
+                n.setVisible(!admin);
+                n.setManaged(!admin);
+            }
+        }
+        Node[] adminNodes = { adminModeBadge, adminExitButton };
+        for (Node n : adminNodes) {
+            if (n != null) {
+                n.setVisible(admin);
+                n.setManaged(admin);
+            }
+        }
+    }
+
+    private void exitAdminMode() {
+        setAdminTopBarMode(false);
+        showCatalogView();
+        reloadCatalogFromDbAsync();
+    }
+
     // --- WINDOW CONTROLS ---
     @FXML private void handleMinimize() { windowControls.minimize(); }
     @FXML private void handleMaximize() { windowControls.toggleMaximize(); }
     @FXML private void handleClose()    { windowControls.close(); }
-    @FXML private void handleLogoClick(){ showCatalogView(); }
+    @FXML private void handleLogoClick(){ if (!inAdminMode) showCatalogView(); }
+    @FXML private void handleExitAdminFromTopBar() { exitAdminMode(); }
 
     // --- CATALOG & FILTERS ---
     private void handleCategorySelected(Category category) {
+        if (isLoading) return;
         selectedCategory = category;
         sectionTitle.setText(category == null ? "Όλα τα Προϊόντα" : category.getDisplayName());
-        List<Product> catProducts = (category == null)
-            ? productService.getAllProducts()
-            : productService.getProductsByCategory(category);
+        List<Product> catProducts = getCachedProductsByCategory(category);
         filterBarHelper.rebuildFiltersFor(category, catProducts);
         showCatalogView();
         applySearchAndFilters();
     }
 
     private void applySearchAndFilters() {
-        List<Product> searched = productService.searchProducts(searchNameField.getText(), null, selectedCategory);
+        if (isLoading) return;
+        String q = searchNameField.getText() == null ? "" : searchNameField.getText().trim().toLowerCase(Locale.ROOT);
+        List<Product> base = getCachedProductsByCategory(selectedCategory);
+        List<Product> searched = q.isEmpty() ? base : base.stream()
+            .filter(p -> (p.getName() != null && p.getName().toLowerCase(Locale.ROOT).contains(q))
+                      || (p.getBrand() != null && p.getBrand().toLowerCase(Locale.ROOT).contains(q)))
+            .toList();
         renderProducts(filterBarHelper.applyFiltersAndSort(searched));
     }
 
     private void renderProducts(List<Product> products) {
-        productGrid.getChildren().clear();
+        currentFilteredProducts = products;
+        displayedCount = 0;
+        catalogScroll.setVvalue(0);
+
         if (products.isEmpty()) {
             Label empty = new Label("Δεν βρέθηκαν προϊόντα.");
             empty.setStyle("-fx-text-fill: #64748B; -fx-font-size: 15px;");
-            productGrid.getChildren().add(empty);
+            productGrid.getChildren().setAll(empty);
             return;
         }
-        for (Product p : products) {
-            productGrid.getChildren().add(
-                ProductUiFactory.createProductCard(p, this::addToCart, this::showProductDetails)
-            );
+        productGrid.getChildren().clear();
+        loadNextPage();
+    }
+
+    private void loadNextPage() {
+        int end = Math.min(displayedCount + PAGE_SIZE, currentFilteredProducts.size());
+        List<Node> batch = new ArrayList<>(end - displayedCount + 1);
+        for (int i = displayedCount; i < end; i++) {
+            Product p = currentFilteredProducts.get(i);
+            batch.add(cardCache.computeIfAbsent(p, prod ->
+                ProductUiFactory.createProductCard(prod, this::addToCart, this::showProductDetails)
+            ));
         }
+        displayedCount = end;
+
+        if (displayedCount < currentFilteredProducts.size()) {
+            int remaining = currentFilteredProducts.size() - displayedCount;
+            Button loadMoreBtn = new Button("Φόρτωση περισσότερων (" + displayedCount + " από " + currentFilteredProducts.size() + " • +" + remaining + ")");
+            loadMoreBtn.setStyle("-fx-background-color: #FFFFFF; -fx-text-fill: #2563EB; -fx-font-weight: bold; -fx-font-size: 13px; "
+                + "-fx-padding: 10 24; -fx-background-radius: 20; -fx-border-color: #BFDBFE; -fx-border-radius: 20; -fx-cursor: hand;");
+            HBox wrapper = new HBox(loadMoreBtn);
+            wrapper.setAlignment(Pos.CENTER);
+            wrapper.setPadding(new Insets(12, 0, 20, 0));
+            wrapper.prefWidthProperty().bind(productGrid.widthProperty().subtract(60));
+            loadMoreBtn.setOnAction(e -> {
+                productGrid.getChildren().remove(wrapper);
+                loadNextPage();
+            });
+            batch.add(wrapper);
+        }
+
+        productGrid.getChildren().addAll(batch);
     }
 
     private void showCatalogView() {
@@ -177,14 +354,73 @@ public class CustomerDashboardController {
 
     @FXML
     public void handleSearch() {
+        if (inAdminMode) return;
         showCatalogView();
         applySearchAndFilters();
     }
 
     // --- CART & CHECKOUT ---
-    private void addToCart(Product p) {
-        cart.merge(p, 1, Integer::sum);
+    private boolean tryAddToCart(Product p) {
+        int currentQty = cart.getOrDefault(p, 0);
+        if (p.getStock() <= 0 || currentQty >= p.getStock()) {
+            return false;
+        }
+        cart.put(p, currentQty + 1);
         updateCartButtonLabel();
+        return true;
+    }
+
+    private void addToCart(Product p) {
+        if (!tryAddToCart(p)) {
+            String msg = p.getStock() <= 0
+                ? "Το προϊόν «" + p.getName() + "» έχει εξαντληθεί."
+                : "Έχεις ήδη προσθέσει το μέγιστο διαθέσιμο απόθεμα (" + p.getStock() + " τεμ.) για το «" + p.getName() + "».";
+            showInfoModal("Περιορισμός Αποθέματος", msg);
+        }
+    }
+
+    private void showInfoModal(String titleText, String msg) {
+        if (rootStack == null) return;
+
+        StackPane backdrop = new StackPane();
+        backdrop.setStyle("-fx-background-color: rgba(15, 23, 42, 0.55);");
+        backdrop.setAlignment(Pos.CENTER);
+
+        VBox modal = new VBox(14);
+        modal.setAlignment(Pos.CENTER);
+        modal.setMaxWidth(420);
+        modal.setMaxHeight(Region.USE_PREF_SIZE);
+        modal.setPadding(new Insets(28, 32, 24, 32));
+        modal.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 16; "
+            + "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.25), 28, 0, 0, 8);");
+
+        Label icon = new Label("!");
+        icon.setAlignment(Pos.CENTER);
+        icon.setPrefSize(52, 52);
+        icon.setStyle("-fx-background-color: #FEF3C7; -fx-text-fill: #D97706; "
+            + "-fx-font-size: 26px; -fx-font-weight: bold; -fx-background-radius: 26;");
+
+        Label title = new Label(titleText);
+        title.setWrapText(true);
+        title.setStyle("-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #0F172A; -fx-text-alignment: center;");
+
+        Label body = new Label(msg);
+        body.setWrapText(true);
+        body.setStyle("-fx-font-size: 13px; -fx-text-fill: #475569; -fx-text-alignment: center;");
+
+        Button okBtn = new Button("Εντάξει");
+        okBtn.setMaxWidth(Double.MAX_VALUE);
+        okBtn.setStyle("-fx-background-color: #2563EB; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; "
+            + "-fx-font-size: 14px; -fx-padding: 10 20; -fx-background-radius: 10; -fx-cursor: hand;");
+        okBtn.setOnAction(e -> rootStack.getChildren().remove(backdrop));
+
+        backdrop.setOnMouseClicked(e -> {
+            if (e.getTarget() == backdrop) rootStack.getChildren().remove(backdrop);
+        });
+
+        modal.getChildren().addAll(icon, title, body, okBtn);
+        backdrop.getChildren().add(modal);
+        rootStack.getChildren().add(backdrop);
     }
 
     private void updateCartButtonLabel() {
@@ -194,6 +430,7 @@ public class CustomerDashboardController {
 
     @FXML
     public void handleOpenCart() {
+        if (inAdminMode) return;
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/omnirig/views/Cart.fxml"));
             ScrollPane cartPane = loader.load();
@@ -225,10 +462,10 @@ public class CustomerDashboardController {
             ScrollPane checkoutPane = loader.load();
 
             CheckoutController controller = loader.getController();
-            controller.init(cart, user, orderService, this::handleOpenCart, () -> {
+            controller.init(rootStack, cart, user, orderService, this::handleOpenCart, () -> {
                 updateCartButtonLabel();
-                // Επαναφόρτωση καταλόγου ώστε να φαίνεται το νέο απόθεμα
-                handleCategorySelected(selectedCategory);
+                showCatalogView();
+                reloadCatalogFromDbAsync();
             });
             setCenterView(checkoutPane);
         } catch (IOException e) {
@@ -239,6 +476,7 @@ public class CustomerDashboardController {
     // --- PC BUILDER & SAVED BUILDS ---
     @FXML
     public void handleOpenPcBuilder() {
+        if (isLoading || inAdminMode) return;
         openPcBuilderWith(null);
     }
 
@@ -250,11 +488,20 @@ public class CustomerDashboardController {
             PcBuilderController controller = loader.getController();
             controller.init(
                 rootStack,
-                productService,
+                cachedProductService(),
                 this::showCatalogView,
                 products -> {
-                    for (Product p : products) addToCart(p);
+                    List<String> skipped = new ArrayList<>();
+                    for (Product p : products) {
+                        if (!tryAddToCart(p)) skipped.add(p.getName());
+                    }
                     showCatalogView();
+                    if (!skipped.isEmpty()) {
+                        showInfoModal(
+                            "Κάποια εξαρτήματα δεν προστέθηκαν",
+                            "Τα παρακάτω προϊόντα δεν είχαν αρκετό απόθεμα:\n• " + String.join("\n• ", skipped)
+                        );
+                    }
                 },
                 (buildName, parts) -> {
                     if (loggedInUser == null) {
@@ -293,6 +540,7 @@ public class CustomerDashboardController {
     // --- AUTH & ACCOUNT PAGE ---
     @FXML
     private void handleAccountClick() {
+        if (isLoading || inAdminMode) return;
         if (loggedInUser == null) {
             openLoginModal(null);
             return;
@@ -372,12 +620,11 @@ public class CustomerDashboardController {
             ScrollPane adminPane = loader.load();
 
             AdminPanelController controller = loader.getController();
-            controller.init(rootStack, productService, () -> {
-                handleCategorySelected(selectedCategory);
-            });
+            controller.init(rootStack, productService, this::exitAdminMode);
+            setAdminTopBarMode(true);
             setCenterView(adminPane);
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
-}
+}   

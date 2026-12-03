@@ -46,10 +46,10 @@ public final class HardwareScorer {
             else base = 0.30;
 
             double generationFactor = switch (generation) {
-                case 2 -> 0.92;
+                case 2 -> 0.90;
                 case 3 -> 1.00;
-                case 4 -> 1.07;
-                case 5 -> 1.16;
+                case 4 -> 1.15;
+                case 5 -> 1.28;
                 default -> 0.90;
             };
 
@@ -72,17 +72,17 @@ public final class HardwareScorer {
             int tier = rem < 100 ? rem : rem / 10;
 
             double base;
-            if (tier >= 90) base = 2.00;
-            else if (tier >= 80) base = 1.60;
-            else if (tier >= 70) base = 1.22;
-            else if (tier >= 60) base = 0.78;
-            else if (tier >= 50) base = 0.48;
+            if (tier >= 90) base = 2.05;
+            else if (tier >= 80) base = 1.65;
+            else if (tier >= 70) base = 1.40;
+            else if (tier >= 60) base = 1.08;
+            else if (tier >= 50) base = 0.55;
             else base = 0.30;
 
             double generationFactor = switch (generation) {
-                case 5, 6 -> 0.90;
-                case 7 -> 1.00;
-                case 9 -> 1.12;
+                case 5, 6 -> 0.92;
+                case 7 -> 1.04;
+                case 9 -> 1.26;
                 default -> 0.85;
             };
 
@@ -101,14 +101,14 @@ public final class HardwareScorer {
             int tier = Integer.parseInt(intel.group(2));
 
             double base;
-            if (tier >= 770) base = 0.90;
-            else if (tier >= 750) base = 0.80;
-            else if (tier >= 580) base = 0.85;
-            else if (tier >= 570) base = 0.72;
-            else if (tier >= 380) base = 0.38;
+            if (tier >= 770) base = 0.95;
+            else if (tier >= 750) base = 0.85;
+            else if (tier >= 580) base = 0.95;
+            else if (tier >= 570) base = 0.80;
+            else if (tier >= 380) base = 0.40;
             else base = 0.30;
 
-            return base * (generation.equals("B") ? 1.10 : 1.0);
+            return base * (generation.equals("B") ? 1.15 : 1.0);
         }
 
         // Fallback: unknown GPU estimated by specs
@@ -124,7 +124,7 @@ public final class HardwareScorer {
             + Math.min(tdp, 450) / 450.0 * 0.30
             + Math.max(0, clock - 1200) / 3000.0,
             0.30,
-            1.50
+            1.60
         );
     }
 

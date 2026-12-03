@@ -7,6 +7,7 @@ import com.omnirig.services.ConcurrencyDemoService;
 import com.omnirig.services.GeminiSpecService;
 import com.omnirig.services.ProductService;
 
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -14,6 +15,9 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public class AdminPanelController {
 
@@ -39,7 +43,7 @@ public class AdminPanelController {
     public void init(StackPane rootStack, ProductService productService, Runnable onExitAdmin) {
         this.productService = productService;
         this.onExitAdmin = onExitAdmin;
-        this.productsList = FXCollections.observableArrayList(productService.getAllProducts());
+        this.productsList = FXCollections.observableArrayList();
 
         this.productsTab = new AdminProductsTab(rootStack, productsList, productService, geminiSpecService, this::refreshProductsTable);
         this.logsTab = new AdminLogsTab(queryService);
@@ -47,10 +51,16 @@ public class AdminPanelController {
         this.concurrencyTab = new AdminConcurrencyTab(productsList, concurrencyService, this::refreshProductsTable);
 
         showProductsTab();
+        refreshProductsTable();
     }
 
     public void refreshProductsTable() {
-        productsList.setAll(productService.getAllProducts());
+        CompletableFuture.supplyAsync(productService::getAllProducts)
+            .whenComplete((list, ex) -> Platform.runLater(() -> {
+                if (ex == null && list != null) {
+                    productsList.setAll(list);
+                }
+            }));
     }
 
     @FXML

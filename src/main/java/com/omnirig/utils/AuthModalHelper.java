@@ -33,9 +33,8 @@ public class AuthModalHelper {
 
         HBox header = createHeader("Σύνδεση στο OmniRig", () -> dismissBackdrop(rootStack, backdrop));
 
-        Label hint = new Label("Demo: demo@omnirig.gr  /  1234");
+
         Label hint2 = new Label("Admin: admin@omnirig.gr  /  admin123");
-        hint.setStyle("-fx-background-color: #F1F5F9; -fx-text-fill: #475569; -fx-font-size: 11px; -fx-padding: 6 10; -fx-background-radius: 6;");
         hint2.setStyle("-fx-background-color: #F1F5F9; -fx-text-fill: #475569; -fx-font-size: 11px; -fx-padding: 6 10; -fx-background-radius: 6;");
 
         TextField emailField = createField("name@example.com", "");
@@ -97,7 +96,7 @@ public class AuthModalHelper {
         });
 
         VBox fields = new VBox(6, fieldLabel("Email"), emailField, fieldLabel("Κωδικός πρόσβασης"), passField);
-        card.getChildren().addAll(header, hint, hint2, fields, errorLbl, loginBtn, footerRow);
+        card.getChildren().addAll(header, hint2, fields, errorLbl, loginBtn, footerRow);
         showBackdrop(rootStack, backdrop, card);
     }
 

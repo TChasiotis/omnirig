@@ -19,11 +19,15 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
 public class ProductUiFactory {
+
+    private static final Map<String, Image> IMAGE_CACHE = new HashMap<>();
 
     public static VBox createProductCard(Product p, Consumer<Product> onAddToCart, Consumer<Product> onOpenDetails) {
         VBox card = new VBox(10);
@@ -178,9 +182,9 @@ public class ProductUiFactory {
         box.setAlignment(Pos.CENTER);
         box.setStyle("-fx-background-color: #F8FAFC; -fx-background-radius: 10; -fx-padding: 12;");
 
-        InputStream is = ProductUiFactory.class.getResourceAsStream(IconResolver.getIconPath(p));
-        if (is != null) {
-            ImageView imageView = new ImageView(new Image(is));
+        Image img = loadCachedImage(IconResolver.getIconPath(p));
+        if (img != null) {
+            ImageView imageView = new ImageView(img);
             imageView.setFitWidth(size - 24);
             imageView.setFitHeight(size - 24);
             imageView.setPreserveRatio(true);
@@ -192,6 +196,21 @@ public class ProductUiFactory {
             box.getChildren().add(placeholder);
         }
         return box;
+    }
+
+    private static Image loadCachedImage(String path) {
+        if (path == null) return null;
+        Image cached = IMAGE_CACHE.get(path);
+        if (cached != null) return cached;
+
+        try (InputStream is = ProductUiFactory.class.getResourceAsStream(path)) {
+            if (is == null) return null;
+            Image img = new Image(is, 220, 220, true, true);
+            IMAGE_CACHE.put(path, img);
+            return img;
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     public static void playViewEnterAnimation(Node node) {

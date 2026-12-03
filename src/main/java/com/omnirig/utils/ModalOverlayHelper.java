@@ -4,13 +4,20 @@ import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressIndicator;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 public class ModalOverlayHelper {
 
@@ -22,12 +29,10 @@ public class ModalOverlayHelper {
 
         if (rootStack == null) return;
 
-        // Σκούρο ημιδιαφανές backdrop
         StackPane backdrop = new StackPane();
         backdrop.setStyle("-fx-background-color: rgba(15, 23, 42, 0.58);");
         backdrop.setAlignment(Pos.CENTER);
 
-        // Κεντραρισμένη κάρτα
         VBox card = new VBox(16);
         card.setMaxWidth(430);
         card.setMaxHeight(Region.USE_PREF_SIZE);
@@ -35,7 +40,6 @@ public class ModalOverlayHelper {
         card.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 16; "
             + "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.28), 28, 0, 0, 8);");
 
-        // Header + κουμπί κλεισίματος
         HBox headerRow = new HBox();
         headerRow.setAlignment(Pos.CENTER_LEFT);
         Label title = new Label("Συνέχεια στο Checkout");
@@ -51,7 +55,6 @@ public class ModalOverlayHelper {
         subtitle.setWrapText(true);
         subtitle.setStyle("-fx-text-fill: #475569; -fx-font-size: 13px; -fx-line-spacing: 3;");
 
-        // Κουμπιά επιλογών
         Button loginBtn = new Button("Σύνδεση στον λογαριασμό μου");
         loginBtn.setMaxWidth(Double.MAX_VALUE);
         loginBtn.getStyleClass().add("btn-primary");
@@ -87,22 +90,10 @@ public class ModalOverlayHelper {
         backdrop.getChildren().add(card);
         rootStack.getChildren().add(backdrop);
 
-        // Smooth είσοδος
-        backdrop.setOpacity(0);
-        card.setScaleX(0.94);
-        card.setScaleY(0.94);
-
-        FadeTransition ft = new FadeTransition(Duration.millis(160), backdrop);
-        ft.setToValue(1.0);
-        ScaleTransition st = new ScaleTransition(Duration.millis(160), card);
-        st.setToX(1.0);
-        st.setToY(1.0);
-        ParallelTransition pt = new ParallelTransition(ft, st);
-        pt.setInterpolator(Interpolator.EASE_OUT);
-        pt.play();
+        playEnter(backdrop, card);
     }
 
-    public static void showBudgetInputModal(StackPane rootStack, java.util.function.Consumer<Double> onConfirm) {
+    public static void showBudgetInputModal(StackPane rootStack, Consumer<Double> onConfirm) {
         if (rootStack == null) return;
 
         TextField budgetField = new TextField("800");
@@ -142,9 +133,9 @@ public class ModalOverlayHelper {
             StackPane rootStack,
             String titleText,
             String subtitleText,
-            javafx.scene.Node bodyContent,
+            Node bodyContent,
             String confirmText,
-            java.util.function.BooleanSupplier onConfirm) {
+            BooleanSupplier onConfirm) {
 
         if (rootStack == null) return;
 
@@ -152,26 +143,9 @@ public class ModalOverlayHelper {
         backdrop.setStyle("-fx-background-color: rgba(15, 23, 42, 0.58);");
         backdrop.setAlignment(Pos.CENTER);
 
-        VBox card = new VBox(16);
-        card.setMaxWidth(520);
-        card.setMaxHeight(Region.USE_PREF_SIZE);
-        card.setPadding(new Insets(24, 26, 22, 26));
-        card.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 16; "
-            + "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.28), 28, 0, 0, 8);");
-
-        HBox headerRow = new HBox();
-        headerRow.setAlignment(Pos.CENTER_LEFT);
-        Label title = new Label(titleText);
-        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
-        Region sp = new Region();
-        HBox.setHgrow(sp, Priority.ALWAYS);
-        Button closeBtn = new Button("✕");
-        closeBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #94A3B8; -fx-font-size: 14px; -fx-font-weight: bold; -fx-cursor: hand;");
-        headerRow.getChildren().addAll(title, sp, closeBtn);
-
-        Label subtitle = new Label(subtitleText);
-        subtitle.setWrapText(true);
-        subtitle.setStyle("-fx-text-fill: #475569; -fx-font-size: 13px;");
+        VBox card = buildModalCard(titleText, subtitleText, bodyContent);
+        HBox headerRow = (HBox) card.getChildren().get(0);
+        Button closeBtn = (Button) headerRow.getChildren().get(2);
 
         Button cancelBtn = new Button("Ακύρωση");
         cancelBtn.setStyle("-fx-background-color: #F1F5F9; -fx-text-fill: #334155; -fx-font-weight: bold; -fx-padding: 9 16; -fx-background-radius: 8; -fx-cursor: hand;");
@@ -197,10 +171,125 @@ public class ModalOverlayHelper {
             if (onConfirm == null || onConfirm.getAsBoolean()) dismiss.run();
         });
 
-        card.getChildren().addAll(headerRow, subtitle, bodyContent, actions);
+        card.getChildren().add(actions);
         backdrop.getChildren().add(card);
         rootStack.getChildren().add(backdrop);
+        playEnter(backdrop, card);
+    }
 
+    /**
+     * Modal με ενσωματωμένο loading spinner στο κουμπί επιβεβαίωσης για ασύγχρονες κλήσεις DB.
+     */
+    public static void showAsyncCustomModal(
+            StackPane rootStack,
+            String titleText,
+            String subtitleText,
+            Node bodyContent,
+            String confirmText,
+            String loadingText,
+            BooleanSupplier validateOnUi,
+            Runnable backgroundWork,
+            Runnable onSuccess,
+            Consumer<Throwable> onError) {
+
+        if (rootStack == null) return;
+
+        StackPane backdrop = new StackPane();
+        backdrop.setStyle("-fx-background-color: rgba(15, 23, 42, 0.58);");
+        backdrop.setAlignment(Pos.CENTER);
+
+        VBox card = buildModalCard(titleText, subtitleText, bodyContent);
+        HBox headerRow = (HBox) card.getChildren().get(0);
+        Button closeBtn = (Button) headerRow.getChildren().get(2);
+
+        Button cancelBtn = new Button("Ακύρωση");
+        cancelBtn.setStyle("-fx-background-color: #F1F5F9; -fx-text-fill: #334155; -fx-font-weight: bold; -fx-padding: 9 16; -fx-background-radius: 8; -fx-cursor: hand;");
+
+        Button okBtn = new Button(confirmText);
+        okBtn.getStyleClass().add("btn-primary");
+        okBtn.setStyle("-fx-padding: 9 18; -fx-font-weight: bold; -fx-cursor: hand;");
+
+        HBox actions = new HBox(10, cancelBtn, okBtn);
+        actions.setAlignment(Pos.CENTER_RIGHT);
+
+        final boolean[] busy = {false};
+
+        Runnable dismiss = () -> {
+            FadeTransition fadeOut = new FadeTransition(Duration.millis(140), backdrop);
+            fadeOut.setToValue(0.0);
+            fadeOut.setOnFinished(e -> rootStack.getChildren().remove(backdrop));
+            fadeOut.play();
+        };
+
+        closeBtn.setOnAction(e -> { if (!busy[0]) dismiss.run(); });
+        cancelBtn.setOnAction(e -> { if (!busy[0]) dismiss.run(); });
+        backdrop.setOnMouseClicked(e -> { if (!busy[0] && e.getTarget() == backdrop) dismiss.run(); });
+
+        okBtn.setOnAction(e -> {
+            if (busy[0]) return;
+            if (validateOnUi != null && !validateOnUi.getAsBoolean()) return;
+
+            busy[0] = true;
+            ProgressIndicator spinner = new ProgressIndicator();
+            spinner.setPrefSize(15, 15);
+            spinner.setStyle("-fx-progress-color: white;");
+            okBtn.setDisable(true);
+            cancelBtn.setDisable(true);
+            closeBtn.setDisable(true);
+            okBtn.setGraphic(spinner);
+            okBtn.setGraphicTextGap(8);
+            okBtn.setText(loadingText);
+
+            CompletableFuture.runAsync(backgroundWork).whenComplete((v, ex) -> Platform.runLater(() -> {
+                busy[0] = false;
+                if (ex != null) {
+                    okBtn.setDisable(false);
+                    cancelBtn.setDisable(false);
+                    closeBtn.setDisable(false);
+                    okBtn.setGraphic(null);
+                    okBtn.setText(confirmText);
+                    Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                    if (onError != null) onError.accept(cause);
+                    return;
+                }
+                dismiss.run();
+                if (onSuccess != null) onSuccess.run();
+            }));
+        });
+
+        card.getChildren().add(actions);
+        backdrop.getChildren().add(card);
+        rootStack.getChildren().add(backdrop);
+        playEnter(backdrop, card);
+    }
+
+    private static VBox buildModalCard(String titleText, String subtitleText, Node bodyContent) {
+        VBox card = new VBox(16);
+        card.setMaxWidth(520);
+        card.setMaxHeight(Region.USE_PREF_SIZE);
+        card.setPadding(new Insets(24, 26, 22, 26));
+        card.setStyle("-fx-background-color: #FFFFFF; -fx-background-radius: 16; "
+            + "-fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.28), 28, 0, 0, 8);");
+
+        HBox headerRow = new HBox();
+        headerRow.setAlignment(Pos.CENTER_LEFT);
+        Label title = new Label(titleText);
+        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        Button closeBtn = new Button("✕");
+        closeBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #94A3B8; -fx-font-size: 14px; -fx-font-weight: bold; -fx-cursor: hand;");
+        headerRow.getChildren().addAll(title, sp, closeBtn);
+
+        Label subtitle = new Label(subtitleText);
+        subtitle.setWrapText(true);
+        subtitle.setStyle("-fx-text-fill: #475569; -fx-font-size: 13px;");
+
+        card.getChildren().addAll(headerRow, subtitle, bodyContent);
+        return card;
+    }
+
+    private static void playEnter(StackPane backdrop, VBox card) {
         backdrop.setOpacity(0);
         card.setScaleX(0.94);
         card.setScaleY(0.94);

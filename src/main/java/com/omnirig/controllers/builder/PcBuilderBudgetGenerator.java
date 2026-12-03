@@ -133,9 +133,10 @@ public class PcBuilderBudgetGenerator {
     }
 
     private Product bestWithinTarget(Category cat, Map<Category, Product> build, double targetPrice, double maxAllowed) {
-        List<Product> compat = CompatibilityEngine.getCompatibleProducts(
-            cat, productService.getProductsByCategory(cat), build
-        );
+        List<Product> inStock = productService.getProductsByCategory(cat).stream()
+            .filter(p -> p.getStock() > 0)
+            .toList();
+        List<Product> compat = CompatibilityEngine.getCompatibleProducts(cat, inStock, build);
         if (compat.isEmpty()) return null;
 
         List<Product> affordable = compat.stream()

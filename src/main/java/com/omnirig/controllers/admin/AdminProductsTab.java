@@ -19,6 +19,7 @@ import javafx.scene.layout.*;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import static com.omnirig.controllers.admin.AdminUiHelper.*;
@@ -88,7 +89,7 @@ public class AdminProductsTab {
         Label statusLbl = new Label("Επίλεξε ένα προϊόν για επεξεργασία ή διαγραφή.");
         statusLbl.setStyle("-fx-text-fill: #64748B; -fx-font-size: 12px;");
 
-        addBtn.setOnAction(e -> openProductFormModal(null, table, statusLbl));
+        addBtn.setOnAction(e -> openProductFormModal(null, statusLbl));
 
         editBtn.setOnAction(e -> {
             Product sel = table.getSelectionModel().getSelectedItem();
@@ -96,7 +97,7 @@ public class AdminProductsTab {
                 statusLbl.setText("Επίλεξε πρώτα ένα προϊόν από τη λίστα.");
                 return;
             }
-            openProductFormModal(sel, table, statusLbl);
+            openProductFormModal(sel, statusLbl);
         });
 
         delBtn.setOnAction(e -> {
@@ -105,13 +106,28 @@ public class AdminProductsTab {
                 statusLbl.setText("Επίλεξε πρώτα ένα προϊόν από τη λίστα.");
                 return;
             }
-            try {
-                productService.deleteProduct(sel.getId()); // stored procedure sp_delete_product
-                onRefreshProducts.run();
-                statusLbl.setText("Το προϊόν «" + sel.getName() + "» διαγράφηκε.");
-            } catch (RuntimeException ex) {
-                statusLbl.setText(DbErrors.userMessage(ex));
-            }
+            ProgressIndicator spinner = new ProgressIndicator();
+            spinner.setPrefSize(14, 14);
+            delBtn.setDisable(true);
+            editBtn.setDisable(true);
+            delBtn.setGraphic(spinner);
+            delBtn.setGraphicTextGap(6);
+            delBtn.setText("Διαγραφή...");
+
+            CompletableFuture.runAsync(() -> productService.deleteProduct(sel.getId()))
+                .whenComplete((v, ex) -> Platform.runLater(() -> {
+                    delBtn.setDisable(false);
+                    editBtn.setDisable(false);
+                    delBtn.setGraphic(null);
+                    delBtn.setText("Διαγραφή");
+                    if (ex != null) {
+                        Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
+                        statusLbl.setText(DbErrors.userMessage(cause));
+                        return;
+                    }
+                    onRefreshProducts.run();
+                    statusLbl.setText("Το προϊόν «" + sel.getName() + "» διαγράφηκε.");
+                }));
         });
 
         HBox actions = new HBox(10, editBtn, delBtn, statusLbl);
@@ -121,7 +137,7 @@ public class AdminProductsTab {
         return card;
     }
 
-    private void openProductFormModal(Product existing, TableView<Product> table, Label statusLbl) {
+    private void openProductFormModal(Product existing, Label statusLbl) {
         boolean isEdit = existing != null;
         Map<String, Object> workingSpecs = new LinkedHashMap<>();
         if (isEdit && existing.getSpecs() != null) {
@@ -211,12 +227,15 @@ public class AdminProductsTab {
             errLbl
         );
 
-        ModalOverlayHelper.showCustomModal(
+        final Product[] draftHolder = new Product[1];
+
+        ModalOverlayHelper.showAsyncCustomModal(
             rootStack,
             isEdit ? "Επεξεργασία Προϊόντος" : "Προσθήκη Νέου Προϊόντος",
             isEdit ? "Τροποποίησε τα στοιχεία ή ανανέωσε τα specs με AI." : "Γράψε όνομα & κατηγορία και πάτα Auto-Fill Specs (AI).",
             form,
             isEdit ? "Αποθήκευση" : "Προσθήκη",
+            "Αποθήκευση...",
             () -> {
                 String name = nameField.getText().trim();
                 if (name.isEmpty()) {
@@ -234,28 +253,34 @@ public class AdminProductsTab {
                     return false;
                 }
 
-                // Οι αλλαγές γίνονται σε αντίγραφο: αν αποτύχει η βάση, η λίστα μένει όπως ήταν
+                errLbl.setVisible(false);
+                errLbl.setManaged(false);
+
                 Product draft = new Product();
                 draft.setName(name);
                 draft.setCategory(catCombo.getValue());
                 draft.setPrice(price);
                 draft.setStock(stock);
-                draft.replaceSpecs(workingSpecs);
-                try {
-                    if (isEdit) {
-                        productService.updateProduct(existing.getId(), draft);
-                        statusLbl.setText("Ενημερώθηκε: " + name);
-                    } else {
-                        productService.createProduct(draft);
-                        statusLbl.setText("Προστέθηκε: " + name + " (" + workingSpecs.size() + " specs)");
-                    }
-                } catch (RuntimeException ex) {
-                    showErr(errLbl, DbErrors.userMessage(ex));
-                    return false;
+                draft.replaceSpecs(new LinkedHashMap<>(workingSpecs));
+                draftHolder[0] = draft;
+                return true;
+            },
+            () -> {
+                if (isEdit) {
+                    productService.updateProduct(existing.getId(), draftHolder[0]);
+                } else {
+                    productService.createProduct(draftHolder[0]);
+                }
+            },
+            () -> {
+                if (isEdit) {
+                    statusLbl.setText("Ενημερώθηκε: " + draftHolder[0].getName());
+                } else {
+                    statusLbl.setText("Προστέθηκε: " + draftHolder[0].getName() + " (" + workingSpecs.size() + " specs)");
                 }
                 onRefreshProducts.run();
-                return true;
-            }
+            },
+            ex -> showErr(errLbl, DbErrors.userMessage(ex))
         );
     }
 
